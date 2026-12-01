@@ -1,0 +1,67 @@
+/* scoreframe.app look (2026-12-01): the new homepage's style for the rest of the public site.
+   Serif headings (Source Serif 4), plain system body text, italic orange labels instead of small
+   capitals, hairline cards, orange buttons. Light only. Loaded LAST on each page (body.sf26) so it
+   wins over the page's older dark base and site.css; the shared bar and footer use their own
+   sf- classes on divs so no page's element rules (nav {…}, header {…}, footer {…}) reach them. */
+
+body.sf26 {
+  --sf-bg: #F5F5F2; --sf-paper: #FCFCFA; --sf-ln: #E1DED8; --sf-tx: #1F1D22; --sf-mu: #5D5962;
+  --sf-orange: #FF9640; --sf-when: #B65A0E; --sf-link: #A64F0A;
+  --sf-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sf-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--sf-bg) !important; color: var(--sf-tx) !important;
+  font-family: var(--sf-sans) !important; -webkit-font-smoothing: antialiased;
+  padding-top: 0 !important;
+}
+body.sf26 h1, body.sf26 h2 {
+  font-family: var(--sf-serif) !important; font-weight: 600 !important; text-transform: none !important;
+  letter-spacing: -.015em !important; color: var(--sf-tx) !important; text-wrap: balance;
+}
+body.sf26 h1 { line-height: 1.06 !important; }
+body.sf26 h2 { line-height: 1.12 !important; }
+body.sf26 h3, body.sf26 h4 { font-family: var(--sf-sans) !important; font-weight: 650 !important; color: var(--sf-tx) !important; text-transform: none !important; letter-spacing: 0 !important; }
+body.sf26 a { color: var(--sf-link); }
+body.sf26 p, body.sf26 li, body.sf26 td { color: inherit; }
+
+/* Small-capital eyebrows become the homepage's italic orange label. */
+body.sf26 .eb, body.sf26 .s-eb, body.sf26 .eyebrow, body.sf26 .section-label, body.sf26 .kicker,
+body.sf26 .section-title, body.sf26 .label-mono, body.sf26 section > .badge:first-child, body.sf26 .month-label {
+  font: italic 17px/1.3 var(--sf-serif) !important; color: var(--sf-when) !important;
+  text-transform: none !important; letter-spacing: 0 !important;
+}
+
+/* The shared bar. */
+.sf-top { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; position: relative;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); font-family: var(--sf-sans); }
+.sf-mark { font: 900 23px/1 Archivo, var(--sf-sans); letter-spacing: -.02em; color: #1F1D22 !important; text-decoration: none !important; }
+.sf-mark b { color: #E07A1F; font-weight: 900; }
+.sf-nav { margin-left: auto; display: flex; gap: 22px; align-items: center; font-size: 15.5px; }
+.sf-nav a { color: #1F1D22 !important; text-decoration: none; }
+.sf-nav a:hover { text-decoration: underline; }
+.sf-nav a.here { font-weight: 650; }
+.sf-menu { display: none; margin-left: auto; min-width: 44px; min-height: 44px; border: 1.5px solid #E1DED8; border-radius: 12px;
+  background: #FCFCFA; color: #1F1D22; font-size: 18px; cursor: pointer; }
+@media (max-width: 760px) {
+  .sf-menu { display: inline-flex; align-items: center; justify-content: center; }
+  .sf-nav { display: none; position: absolute; top: 100%; left: 16px; right: 16px; z-index: 50; flex-direction: column; align-items: stretch; gap: 0;
+    background: #FCFCFA; border: 1px solid #E1DED8; border-radius: 14px; padding: 6px 0; box-shadow: 0 18px 40px -24px rgba(35, 28, 15, .45); }
+  .sf-top.open .sf-nav { display: flex; }
+  .sf-nav a { padding: 12px 18px; }
+}
+
+/* The shared footer. */
+.sf-foot { max-width: 1080px; margin: 56px auto 0; border-top: 1px solid #E1DED8; color: #5D5962; font: 15px/1.5 var(--sf-sans);
+  display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between;
+  padding: 26px max(16px, env(safe-area-inset-right, 0px)) 44px max(16px, env(safe-area-inset-left, 0px)); }
+.sf-foot .links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.sf-foot a { color: #1F1D22 !important; }
+
+/* Buttons the pages share, in the homepage's orange. */
+body.sf26 .btn.primary, body.sf26 .s-btn, body.sf26 .btn-primary, body.sf26 a.cta, body.sf26 button.cta {
+  background: #FF9640 !important; color: #22160A !important; border-color: #FF9640 !important; border-radius: 12px !important;
+  font-family: var(--sf-sans) !important; font-weight: 650 !important;
+}
+
+/* Privacy's section badge and What's New's month line were pills/rules in the old look. */
+body.sf26 section > .badge:first-child { background: none !important; border: 0 !important; padding: 0 !important; display: block; margin-bottom: 4px; }
+body.sf26 .month-label { border: 0 !important; padding-bottom: 6px !important; }

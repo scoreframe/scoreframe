@@ -55,9 +55,17 @@
     @media(max-width:600px){.card{padding:28px 22px}}
   </style>
   <link rel="stylesheet" href="/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site26.css?v=1">
 </head>
-<body>
-<nav><div class="nav-inner"><a href="index.html" class="nav-logo">Score<span>Frame</span></a><a href="index.html" class="nav-back">Back to Home</a></div></nav>
+<body class="sf26">
+<div class="sf-top" role="banner">
+  <a class="sf-mark" href="/">Score<b>Frame</b></a>
+  <button class="sf-menu" type="button" aria-label="Menu" aria-expanded="false" onclick="const h=this.closest('.sf-top');const o=h.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'✕':'☰'">☰</button>
+  <div class="sf-nav" role="navigation" aria-label="Main"><a href="/how/">How it works</a><a class="club-link" href="/club.html">Volleyball clubs</a><a href="/score.html">Score a game</a><a href="/support.html">Support</a><a href="/dashboard.html">Sign in</a></div>
+</div>
 <main>
 <h1>Delete Your Account</h1>
 <p class="subtitle">How to permanently remove your ScoreFrame account and all associated cloud data.</p>
@@ -120,6 +128,7 @@
 
 </div>
 </main>
-<footer><div class="footer-inner"><span class="footer-copy">&copy; 2026 Glavin Labs LLC. All rights reserved.</span><div class="footer-links"><a href="support.html">Support</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></div></div></footer>
+<div class="sf-foot" role="contentinfo"><div class="links"><a href="/features.html">Features</a><a href="/videos.html">How-to videos</a><a href="/support.html">Support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/delete-account.html">Delete account</a></div><div>© 2026 Glavin Labs LLC</div></div>
+<script>if (window.ScoreFrameApp || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.scoreFrameShareText)) document.querySelectorAll('.club-link').forEach(function (e) { e.style.display = 'none'; });</script>
 </body>
 </html>
