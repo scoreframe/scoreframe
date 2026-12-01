@@ -344,40 +344,46 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">27 Nov 2026 · iOS 1.2.418 (914) to review · Android 1.1.1955 (testers) · App Store 1.2.417</span>
+    <span class="stamp">1 Dec 2026 · Play 1.1.1976 to production review · iOS 1.2.421 (917) to review · App Store 1.2.420</span>
   </div>
   <p class="lede">
-    New 27 Nov: iOS <strong>1.2.418 (913)</strong> was pulled from review and replaced by <strong>914</strong>, which adds the overnight stream/recording diagnostics and the Team tab changes.
-    App Store <strong>1.2.417</strong> is live, with Terry's "Recording stopped" fix. Android <strong>1.1.1955</strong> (no ad over a recording that restarts itself, diagnostics, stream merge) is on App Distribution and waits for your A51 test.
-    The shrink guard's stream repairs are explained: End Game dropped a stream entry's end time and game, which the new merge keeps.
+    New 1 Dec: both stores have volleyball <strong>Team stats</strong> and <strong>Review this game</strong>. Android <strong>1.1.1976</strong> went to Play production (full rollout, in Google's review; it takes 1938's place in the queue). iOS <strong>1.2.421 (917)</strong> is waiting for App Store review and releases on approval.
+    Team stats now also runs on the camera phone beside the live picture. Holding a team's +1 takes back its last point, with the stat, the clip and a kill's assist. Kids' individual errors are staff-only everywhere; team totals still show.
   </p>
 
   <h2>Where the code is</h2>
   <div class="channels">
     <div class="ch live">
       <span class="ch-name">Play production</span>
-      <span class="ch-ver">1.1.1938</span>
-      <span class="ch-note">uploaded 18 Nov with watch 1.0.2 after the watch rejection; waiting on Send for review (as of 18 Nov)</span>
+      <span class="ch-ver">1.1.1976</span>
+      <span class="ch-note">sent 1 Dec, full rollout, in Google's review (replaces 1938, which was still waiting)</span>
     </div>
     <div class="ch live">
       <span class="ch-name">App Store</span>
-      <span class="ch-ver">1.2.417</span>
-      <span class="ch-note">live (Terry's fix included); 1.2.418 (914) going to review 27 Nov</span>
+      <span class="ch-ver">1.2.420</span>
+      <span class="ch-note">live; 1.2.421 (917) waiting for review, release on approval (1 Dec)</span>
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.1955</span>
-      <span class="ch-note">no ad over a self-restarted recording; stream/not-saving diagnostics; stream merge keeps every field; pinned team chip clear of Get Pro (27 Nov)</span>
+      <span class="ch-ver">1.1.1976</span>
+      <span class="ch-note">same build as production: Team stats on the camera phone, hold +1 to take back, review fix (1 Dec)</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS TestFlight</span>
-      <span class="ch-ver">1.2.418 (914)</span>
-      <span class="ch-note">keeps recording in a new clip when the writer dies; diagnostics; Team tab with club teams (27 Nov)</span>
+      <span class="ch-ver">1.2.421 (917)</span>
+      <span class="ch-note">the build in App Store review; simulator-tested, not yet on a phone (1 Dec)</span>
     </div>
   </div>
 
   <h2>Needs you</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Team stats on the camera phone</span>
+        <span class="chip">Android 1.1.1976 · iOS 1.2.421 on approval</span>
+      </div>
+      <p class="item-body">A volleyball game with Player stats and a roster, camera phone in landscape, Stats view: score a few plays, hold a team's +1 and take one back, tap the picture for Big video. Tested on the emulator and an iPhone simulator, not on a real phone.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Try Circle my player (Labs)</span>
@@ -431,6 +437,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Team stats + Review this game (30 Nov – 1 Dec)</span>
+        <span class="chip">Play 1.1.1976 · iOS 1.2.421 · web</span>
+      </div>
+      <p class="item-body">Tap what happened, then who, on big buttons: on the scoring phone, the web scorer, or the camera phone beside the live picture. Every stat marks a clip for that player. Hold +1 to take back a point. After the game, Review this game fixes plays, assigns players, checks the score and updates the reels that changed. The club guide PDF and scoreframe.app/how/volleyball.html explain it.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Silent failures, counted (16 Nov)</span>
