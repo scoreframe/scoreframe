@@ -57,7 +57,7 @@ body.sf26 .section-title, body.sf26 .label-mono, body.sf26 section > .badge:firs
 .sf-foot a { color: #1F1D22 !important; }
 
 /* Buttons the pages share, in the homepage's orange. */
-body.sf26 .btn.primary, body.sf26 .s-btn, body.sf26 .btn-primary, body.sf26 a.cta, body.sf26 button.cta {
+body.sf26 .btn.primary, body.sf26 .s-btn:not(.line), body.sf26 .btn-primary, body.sf26 a.cta, body.sf26 button.cta {
   background: #FF9640 !important; color: #22160A !important; border-color: #FF9640 !important; border-radius: 12px !important;
   font-family: var(--sf-sans) !important; font-weight: 650 !important;
 }
