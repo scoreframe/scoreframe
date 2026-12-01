@@ -602,6 +602,7 @@ body.sf-nospoil #liveCard.lv-spoils { display: none !important; }
     color: white;
 }
 .box-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.box-team-note { padding: 6px 10px 2px; font-size: 12px; color: var(--text-muted); }
 .box-table {
     width: 100%; border-collapse: collapse;
     font-size: 12px; min-width: 100%;
@@ -2811,12 +2812,14 @@ function lvRenderBox() {
     if (!LV.live || !b || saved) { card.style.display = 'none'; return; }
     const cols = boxScoreColumnsForSport('VOLLEYBALL');
     const g = LV.game || {}, hub = LV.hub || {};
+    // Older apps still send each player's errors: a row with nothing else to show would say who.
     const mk = (side) => (Array.isArray(b[side]) ? b[side] : []).map(p => ({
-        side, name: p.name || '', number: p.num || '', playerId: p.id || '', stats: p }));
+        side, name: p.name || '', number: p.num || '', playerId: p.id || '', stats: p }))
+        .filter(p => cols.some(c => !c.staffOnly && (Number(p.stats[c.key]) || 0) > 0));
     const secs = [];
     const home = mk('home'), away = mk('away');
-    if (home.length) secs.push(renderBoxSide(LV.meta.homeName || g.homeTeam || 'Home', lvColor(LV.meta.homeColor, g.homeColor || hub.color || '#1565C0'), home, cols, 'VOLLEYBALL'));
-    if (away.length) secs.push(renderBoxSide(LV.meta.awayName || g.awayTeam || 'Away', lvColor(LV.meta.awayColor, g.awayColor || '#C62828'), away, cols, 'VOLLEYBALL'));
+    if (home.length) secs.push(renderBoxSide(LV.meta.homeName || g.homeTeam || 'Home', lvColor(LV.meta.homeColor, g.homeColor || hub.color || '#1565C0'), home, cols, 'VOLLEYBALL', { team: b.homeTeam }));
+    if (away.length) secs.push(renderBoxSide(LV.meta.awayName || g.awayTeam || 'Away', lvColor(LV.meta.awayColor, g.awayColor || '#C62828'), away, cols, 'VOLLEYBALL', { team: b.awayTeam }));
     if (!secs.length) { card.style.display = 'none'; return; }
     $('liveBoxContent').innerHTML = secs.join('');
     card.style.display = '';
@@ -4641,7 +4644,26 @@ function carryViewParams() {
     return out;
 }
 
-function renderBoxSide(name, color, players, cols, sportKey) {
+function renderBoxSide(name, color, players, cols, sportKey, live) {
+    // Errors and serve errors (staffOnly): only the owner, managers and coaches see
+    // who made them (Eric 2026-12-01: "we do not need to share kids errors and serve
+    // errors with people outside the coach and managers ... we can show total count
+    // of errors for the team, just no individual ones"). The live box never carries
+    // them per player (the apps send homeTeam / awayTeam totals), so it always shows
+    // the team line.
+    const hidePrivate = !viewerIsStaff || !!live;
+    const privateCols = cols.filter(c => c.staffOnly);
+    if (hidePrivate) cols = cols.filter(c => !c.staffOnly);
+    let teamNote = '';
+    if (hidePrivate && privateCols.length) {
+        const team = live && live.team && typeof live.team === 'object' ? live.team : null;
+        const bits = privateCols.map(c => {
+            const v = team ? (Number(team[c.key]) || 0)
+                : players.reduce((a, p) => a + (Number((p.stats || {})[c.key]) || 0), 0);
+            return v > 0 ? `${v} ${c.teamWord[v === 1 ? 0 : 1]}` : '';
+        }).filter(Boolean);
+        if (bits.length) teamNote = `<div class="box-team-note">Team: ${bits.join(' · ')}</div>`;
+    }
     const headerStyle = `background:${color};`;
     const headerCols = '<th class="bx-num">#</th><th class="bx-name">Player</th>' +
         cols.map(c => `<th>${c.label}</th>`).join('');
@@ -4671,7 +4693,7 @@ function renderBoxSide(name, color, players, cols, sportKey) {
         `</tr></tfoot>` : '';
     return `<div class="box-side"><div class="box-side-header" style="${headerStyle}">${escapeHtml(name)}</div>` +
         `<div class="box-table-wrap"><table class="box-table"><thead><tr>${headerCols}</tr></thead>` +
-        `<tbody>${bodyRows}</tbody>${totalRow}</table></div></div>`;
+        `<tbody>${bodyRows}</tbody>${totalRow}</table></div>${teamNote}</div>`;
 }
 
 // Per-sport column definitions. Each column = { key, label, fmt(stats),
@@ -4720,8 +4742,10 @@ function boxScoreColumnsForSport(s) {
             { key: 'assists',      label: 'AST',  fmt: (st) => num(st.assists),      sum: true },
             { key: 'digs',         label: 'D',    fmt: (st) => num(st.digs),         sum: true },
             { key: 'blocks',       label: 'B',    fmt: (st) => num(st.blocks),       sum: true },
-            { key: 'errors',       label: 'ERR',  fmt: (st) => num(st.errors),       sum: true },
-            { key: 'missedServes', label: 'MSV',  fmt: (st) => num(st.missedServes), sum: true },
+            // A player's own errors are for the team's owner, managers and coaches
+            // (Eric 2026-12-01); everyone else sees the team's total (renderBoxSide).
+            { key: 'errors',       label: 'ERR',  fmt: (st) => num(st.errors),       sum: true, staffOnly: true, teamWord: ['error', 'errors'] },
+            { key: 'missedServes', label: 'MSV',  fmt: (st) => num(st.missedServes), sum: true, staffOnly: true, teamWord: ['serve error', 'serve errors'] },
         ];
     }
     // Both apps write setsWon (tennis) / gamesWon (pickleball) — never
