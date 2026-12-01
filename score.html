@@ -682,6 +682,9 @@ body.theme-light { --ts-win-bg:#E3F4EA; --ts-win-edge:#9BD3B0; --ts-win-tx:#1E7A
           font:inherit; font-size:13px; font-weight:700; cursor:pointer; flex:1; }
 .ts-undo { height:34px; padding:0 12px; border-radius:9px; border:1px solid var(--bg-hover); background:var(--bg-elevated);
            color:var(--text-primary); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.ts-minus { background:color-mix(in srgb, #FF5A4A 14%, var(--bg-surface)); border-color:color-mix(in srgb, #FF5A4A 45%, transparent); gap:6px; }
+.ts-minus .t { white-space:normal; font-size:12px; line-height:1.25; }
+.ts-take { background:#FF5A4A; border-color:#FF5A4A; color:#1A0A08; font-weight:800; }
 .ts-grid { width:100%; border-collapse:separate; border-spacing:3px; font-variant-numeric:tabular-nums; }
 .ts-grid th { font-family:ui-monospace, Menlo, monospace; font-size:10px; font-weight:700; color:var(--text-primary); text-align:center; }
 .ts-grid th.win { color:var(--ts-win-tx); } .ts-grid th.lose { color:var(--ts-lose-tx); }
@@ -2327,7 +2330,7 @@ function tsPicking() {
         (s.homeScore || 0) <= st && (s.awayScore || 0) <= st && ts.plays.length === 0;
 }
 function tsOther(side) { return side === 'home' ? 'away' : 'home'; }
-function tsClearAsk() { ts.pendingPlayId = null; ts.pendingStat = null; ts.assistFor = null; }
+function tsClearAsk() { ts.pendingPlayId = null; ts.pendingStat = null; ts.assistFor = null; ts.minusSide = null; }
 
 // Clip choice: kept here per session and side, sent to the camera (it decides
 // which taps get clips).
@@ -2374,6 +2377,7 @@ function tsPlayerOnly(x, side, stat, pid) {
 
 /** Record a stat now: numbers + its point (as the apps do), then the event. */
 function tsRecord(side, stat, pid) {
+    const setNo = (currentState && currentState.currentSet) || 1;
     const kind = (TS_STATS.find(t => t.key === stat) || {}).kind;
     const pointSide = kind === 'win' ? side : (kind === 'lose' ? tsOther(side) : null);
     const playId = tsUuid();
@@ -2391,7 +2395,7 @@ function tsRecord(side, stat, pid) {
     if (pid) cmd.playerId = pid;
     pushCommand(cmd);
     const s = currentState;
-    ts.plays.push({ id: playId, side, stat, pid: pid || null, score: `${s.homeScore || 0}–${s.awayScore || 0}`, parent: null });
+    ts.plays.push({ id: playId, side, stat, pid: pid || null, score: `${s.homeScore || 0}–${s.awayScore || 0}`, parent: null, set: setNo });
     return playId;
 }
 
@@ -2407,9 +2411,95 @@ window.tsStat = (stat) => {
 };
 
 window.tsPoint = (us) => {
-    const side = tsSide();
+    if (Date.now() - (ts.plusHeldAt || 0) < 600) return;   // that press asked to take one back
+    if (!currentState || currentState.matchComplete) return;
+    const side = tsSide(), pt = us ? side : tsOther(side);
     tsClearAsk();
-    vbScore(us ? side : tsOther(side));
+    // A plain point is a play too (the apps send "_point"): the camera lists it, and -1 can find it.
+    const setNo = currentState.currentSet || 1, playId = tsUuid();
+    updateAndSend(x => {
+        if (x.matchComplete) return;
+        if (pt === 'home') x.homeScore = (x.homeScore || 0) + 1; else x.awayScore = (x.awayScore || 0) + 1;
+        x.serving = pt.toUpperCase();
+    }, { kind: 'stat', playId, side: pt, stat: '_point' });
+    pushCommand({ type: 'VOLLEYBALL_STAT', side: pt, statName: '_point', delta: 1, playId, sentAt: Date.now() });
+    const s = currentState;
+    ts.plays.push({ id: playId, side: pt, stat: '_point', pid: null, score: `${s.homeScore || 0}–${s.awayScore || 0}`, parent: null, set: setNo });
+    renderScoring();
+};
+
+// Hold a team's +1 (Eric 2026-12-01): take its last point back this set, after
+// saying what goes. A stat point takes its stat, its player's credit and a kill's
+// assist with it (the apps' -1, MainActivity.removeLastScoringPlay).
+let tsPlusTimer = null;
+window.tsPlusDown = (us) => {
+    clearTimeout(tsPlusTimer);
+    tsPlusTimer = setTimeout(() => { ts.plusHeldAt = Date.now(); tsMinusAsk(us); }, 450);
+};
+window.tsPlusUp = () => clearTimeout(tsPlusTimer);
+window.tsPlusMenu = (ev, us) => { if (ev) ev.preventDefault(); clearTimeout(tsPlusTimer); ts.plusHeldAt = Date.now(); tsMinusAsk(us); };
+function tsPointSide(e) {
+    if (e.stat === '_point') return e.side;
+    const k = (TS_STATS.find(t => t.key === e.stat) || {}).kind;
+    return k === 'win' ? e.side : (k === 'lose' ? tsOther(e.side) : null);
+}
+function tsLastScoring(side) {
+    const setNo = (currentState && currentState.currentSet) || 1;
+    for (let i = ts.plays.length - 1; i >= 0; i--) {
+        const e = ts.plays[i];
+        if ((e.set || setNo) === setNo && tsPointSide(e) === side) return e;
+    }
+    return null;
+}
+function tsSideName(side) {
+    const s = currentState || {};
+    return (side === 'home' ? s.homeName : s.awayName) || (side === 'home' ? 'Home' : 'Away');
+}
+function tsKillAssists(e) { return e.stat === 'kills' ? ts.plays.filter(x => x.parent === e.id && x.stat === 'assists') : []; }
+function tsMinusText(side) {
+    const e = tsLastScoring(side);
+    if (!e) return `Take back a ${tsSideName(side)} point?`;
+    const who = (pid) => { const p = ts.players.find(x => x.id === pid); return p ? [p.num ? '#' + p.num : '', p.first].filter(Boolean).join(' ') : ''; };
+    const parts = [e.stat === '_point' ? tsSideName(side) + ' point' : ((TS_STATS.find(t => t.key === e.stat) || {}).label || e.stat)];
+    if (e.pid) parts.push(who(e.pid));
+    const a = tsKillAssists(e)[0];
+    if (a && a.pid) { const p = ts.players.find(x => x.id === a.pid); parts.push('assist ' + (p && p.num ? '#' + p.num : who(a.pid))); }
+    parts.push(e.score);
+    return 'Take back: ' + parts.filter(Boolean).join(' · ') + '?';
+}
+function tsMinusAsk(us) {
+    if (!currentState || currentState.matchComplete) return;
+    tsClearAsk();
+    ts.minusSide = us ? tsSide() : tsOther(tsSide());
+    vibrate(); renderScoring();
+}
+window.tsMinusKeep = () => { ts.minusSide = null; renderScoring(); };
+window.tsMinusTake = () => {
+    const side = ts.minusSide; ts.minusSide = null;
+    if (!side || !currentState) { renderScoring(); return; }
+    const e = tsLastScoring(side);
+    if (!e) { vbScoreMinus(side); return; }   // a point this page didn't log: just the score
+    const gone = [e].concat(tsKillAssists(e));
+    updateAndSend(x => {
+        for (const p of gone) {
+            if (p.stat === '_point') continue;
+            tsBump(x, p.side, p.stat, p.pid, -1);
+            const st = Array.isArray(x.statUndoStack) ? x.statUndoStack.slice() : [];
+            for (let k = st.length - 1; k >= 0; k--) {
+                if (st[k].side === p.side && st[k].stat === p.stat && (st[k].playerId || null) === (p.pid || null)) { st.splice(k, 1); break; }
+            }
+            x.statUndoStack = st;
+        }
+        if (side === 'home') x.homeScore = Math.max(0, (x.homeScore || 0) - 1); else x.awayScore = Math.max(0, (x.awayScore || 0) - 1);
+    }, null);
+    // The camera drops the rows and clips (its numbers come from the state sync).
+    for (const p of gone) {
+        const cmd = { type: 'VOLLEYBALL_STAT', side: p.side, statName: p.stat, delta: -1, sentAt: Date.now() };
+        if (p.pid) cmd.playerId = p.pid;
+        pushCommand(cmd);
+    }
+    ts.plays = ts.plays.filter(x => !gone.includes(x));
+    renderScoring();
 };
 
 window.tsTapPlayer = (i) => {
@@ -2482,6 +2572,7 @@ function tsLastLine() {
     const last = ts.plays[ts.plays.length - 1]; if (!last) return '';
     const kill = last.stat === 'assists' && last.parent ? ts.plays.find(e => e.id === last.parent) : null;
     const e = kill || last;
+    if (e.stat === '_point') return `${tsSideName(e.side)} point · ${e.score}`;
     const label = (TS_STATS.find(t => t.key === e.stat) || {}).label || e.stat;
     const who = (pid) => { const p = ts.players.find(x => x.id === pid); return p ? [p.num ? '#' + p.num : '', p.first].filter(Boolean).join(' ') : ''; };
     const parts = [label, e.pid ? who(e.pid) : (e.id === ts.pendingPlayId ? 'who?' : 'no player yet')];
@@ -2548,8 +2639,8 @@ function renderTeamStatsWeb() {
         }).join('');
         body = `
             <div class="ts-row">
-                <button class="ts-plus" style="border-color:${usColor};background:color-mix(in srgb, ${usColor} 18%, transparent)" onclick="tsPoint(true)">+1 ${esc(us)}<small>no stat</small></button>
-                <button class="ts-plus" style="border-color:${themColor};background:color-mix(in srgb, ${themColor} 18%, transparent)" onclick="tsPoint(false)">+1 ${esc(them)}<small>their kill, ace or block</small></button>
+                <button class="ts-plus" style="border-color:${usColor};background:color-mix(in srgb, ${usColor} 18%, transparent)" onclick="tsPoint(true)" onpointerdown="tsPlusDown(true)" onpointerup="tsPlusUp()" onpointerleave="tsPlusUp()" oncontextmenu="tsPlusMenu(event,true)">+1 ${esc(us)}<small>no stat</small></button>
+                <button class="ts-plus" style="border-color:${themColor};background:color-mix(in srgb, ${themColor} 18%, transparent)" onclick="tsPoint(false)" onpointerdown="tsPlusDown(false)" onpointerup="tsPlusUp()" onpointerleave="tsPlusUp()" oncontextmenu="tsPlusMenu(event,false)">+1 ${esc(them)}<small>their kill, ace or block</small></button>
             </div>
             <div class="ts-label">1 · WHAT HAPPENED</div>
             <div class="ts-stats">${statBtn(0)}${statBtn(1)}${statBtn(2)}${statBtn(3, true)}${statBtn(4, true)}${statBtn(5, true)}${statBtn(6, true)}</div>
@@ -2563,8 +2654,10 @@ function renderTeamStatsWeb() {
                 <button class="${ts.grid ? '' : 'on'}" onclick="tsView(false)">Tap stats</button>
                 <button class="${ts.grid ? 'on' : ''}" onclick="tsView(true)">Full stats</button></div></div>
             ${body}
-            <div class="ts-last"><span class="ts-label">LAST</span><span class="t" style="${line ? '' : 'color:var(--text-secondary)'}">${esc(line || 'No plays yet')}</span>
-                <button class="ts-undo" onclick="performUndo()">Undo</button></div>
+            ${ts.minusSide ? `<div class="ts-last ts-minus"><span class="t">${esc(tsMinusText(ts.minusSide))}</span>
+                <button class="ts-undo" onclick="tsMinusKeep()">Keep</button><button class="ts-undo ts-take" onclick="tsMinusTake()">Take back</button></div>`
+            : `<div class="ts-last"><span class="ts-label">LAST</span><span class="t" style="${line ? '' : 'color:var(--text-secondary)'}">${esc(line || 'No plays yet')}</span>
+                <button class="ts-undo" onclick="performUndo()">Undo</button></div>`}
             <div class="ts-row"><button class="ts-btn" onclick="tsOpenClips()"><span style="color:var(--accent)">★</span> Clips for…</button></div>
             <div style="text-align:center"><button class="ts-link" onclick="tsSetWeb(false)">Classic view</button></div>
         </div>`;
