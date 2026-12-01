@@ -5,282 +5,261 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreFrame — Live Scoreboard on Your Sports Video</title>
 <link rel="canonical" href="https://scoreframe.app/">
-<meta name="description" content="Film the game on your phone and tap the score: ScoreFrame puts a live scoreboard into the video. 12 sports, a second phone to keep score, live to YouTube, team pages for families. Free on iPhone and Android.">
+<meta name="description" content="Film the game on your phone and tap the score: ScoreFrame puts the scoreboard in the video, keeps player stats and makes a highlight reel for every player. 12 sports, a second phone or your watch to keep score, live to YouTube, team pages for families. Free on iPhone and Android.">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --paper:#F5F5F2; --card:#FFFFFF; --ink:#1C1B1F; --mu:#5A565F; --ln:#E2DFDA;
-  --orange:#FF9640; --on-orange:#1A1004; --deep:#111215; --deep2:#1B1C21; --deep-tx:#F1EEE9; --deep-mu:#A9ADB6;
-  --live:#FF3B3B; --link:#39D98A; --gold:#F2B300;
+/* scoreframe.app home (2026-12-01, Eric signed off the mockup QZQuiRmUBFwo6nZqvDphUx): one game day as short scenes,
+   real screens with a thin device edge, serif headings. Light only, like the rest of the site. Old page: index-classic.html. */
+:root {
   color-scheme: light;
+  --bg: #F5F5F2; --paper: #FCFCFA; --ln: #E1DED8; --tx: #1F1D22; --mu: #5D5962;
+  --orange: #FF9640; --when: #B65A0E; --link: #A64F0A;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-/* One light theme on purpose (Eric: "too dark"); the page sets every colour itself. */
-*{box-sizing:border-box}
-html,body{margin:0;overflow-x:hidden}
-body{background:var(--paper);color:var(--ink);font-family:Archivo,-apple-system,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
-img{max-width:100%;display:block}
-a{color:inherit}
-a:focus-visible,.btn:focus-visible{outline:3px solid #E07A1F;outline-offset:3px;border-radius:8px}
-.wrap{max-width:1160px;margin:0 auto;padding-inline:24px}
-.eb{font:700 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#B5651D}
-.deep .eb{color:#B5651D}
-h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.015em;text-wrap:balance}
-h1{font-size:clamp(40px,6.2vw,76px);line-height:.98}
-h2{font-size:clamp(30px,4vw,48px);line-height:1.02}
-h3{font-size:20px}
-p{margin:0}
-.lede{font-size:clamp(17px,1.6vw,20px);color:var(--mu);max-width:44ch}
-.mark{font-weight:900;font-size:22px;letter-spacing:-.01em}
-.mark b{color:var(--orange)}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
-/* top bar */
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-nav{display:flex;gap:22px;font-size:15px;font-weight:700;color:var(--mu)}
-nav a{text-decoration:none}
-.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:14px;font-weight:900;font-size:16px;text-decoration:none;border:2px solid transparent}
-.btn.primary{background:var(--orange);color:var(--on-orange)}
-.btn.ghost{border-color:var(--ln);color:var(--ink);background:var(--card)}
-.btn.small{height:40px;padding:0 16px;font-size:14px;border-radius:12px}
-.menu-btn{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--card);font-size:20px;color:var(--ink);cursor:pointer}
-.bar-right{display:flex;align-items:center;gap:10px}
-@media (max-width:860px){
-  .menu-btn{display:inline-flex;align-items:center;justify-content:center}
-  nav{display:none;position:absolute;left:0;right:0;top:64px;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--ln);padding:6px 24px 14px}
-  nav a{padding:12px 0;border-bottom:1px solid var(--ln);font-size:17px;color:var(--ink)}
-  nav a:last-child{border-bottom:none}
-  header.open nav{display:flex}
-}
+header.top { display: flex; align-items: center; gap: 12px; padding-block: 16px; }
+.mark { font: 900 23px/1 Archivo, var(--sans); letter-spacing: -.02em; color: var(--tx); text-decoration: none; }
+.mark b { color: #E07A1F; }
+header.top nav { margin-left: auto; display: flex; gap: 22px; align-items: center; font-size: 15.5px; }
+header.top nav a { color: var(--tx); text-decoration: none; }
+header.top nav a:hover { text-decoration: underline; }
+@media (max-width: 480px) { header.top nav a.wide { display: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: var(--orange); color: #22160A; font-weight: 650; text-decoration: none; font-size: 16px; }
+.btn.ghost { background: transparent; color: var(--tx); box-shadow: inset 0 0 0 1.5px var(--tx); }
+
+/* screenshots: video and crops get a small radius; phone screens get a thin dark edge with phone-sized corners, nothing clipped */
+.shot img { border-radius: 6px; box-shadow: 0 22px 44px -28px rgba(35, 28, 15, .45), 0 0 0 1px rgba(0, 0, 0, .08); background: #fff; }
+.shot.dev { background: #17181B; padding: 3px; border-radius: 11px; box-shadow: 0 26px 50px -30px rgba(35, 28, 15, .55); }
+.shot.dev img { width: 100%; border-radius: 8px; box-shadow: none; }
+.shot.dev.tall { border-radius: 15px; }
+.shot.dev.tall img { border-radius: 12px; }
 
 /* hero */
-.hero{padding-block:56px 40px}
-.hero-grid{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center}
-.hero h1 span{color:#E07A1F}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.small-note{margin-top:14px;font:700 12px "JetBrains Mono",monospace;color:var(--mu);letter-spacing:.06em}
-.phone-land{background:#0B0B0D;border-radius:34px;padding:14px;box-shadow:0 30px 80px rgba(17,18,21,.28),0 0 0 3px #3A3D44}
-.phone-land img{border-radius:22px}
-@media (max-width:900px){ .hero-grid{grid-template-columns:1fr} }
+.hero { display: grid; gap: 40px; align-items: center; padding-block: 32px 64px; }
+.hero h1 { font: 600 clamp(38px, 7.2vw, 64px)/1.04 var(--serif); letter-spacing: -1px; margin: 0 0 20px; }
+.hero h1 em { font-style: italic; color: var(--when); font-weight: 500; }
+.hero .lead { font-size: 19px; color: var(--mu); max-width: 28em; margin-bottom: 28px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.soon { font-size: 15px; color: var(--mu); margin-top: 14px; }
+.pair { position: relative; aspect-ratio: 1.42; }
+.pair .cam { position: absolute; right: 0; top: 3%; width: 88%; }
+.pair .phone { position: absolute; left: 0; bottom: 0; width: 27%; }
+@media (min-width: 880px) {
+  .hero { grid-template-columns: 1fr 1.15fr; padding-block: 52px 88px; }
+  .pair .cam { transform: rotate(2deg); }
+  .pair .phone { transform: rotate(-3deg); }
+}
 
-/* strip of real numbers */
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
-.fact{font:700 13px "JetBrains Mono",monospace;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--ln);color:var(--mu)}
+/* the game, in scenes */
+.scenes { border-top: 1px solid var(--ln); }
+.scene { display: grid; gap: 26px; align-items: center; padding-block: 52px; border-bottom: 1px solid var(--ln); }
+.scene .when { font: italic 17px/1.3 var(--serif); color: var(--when); margin-bottom: 6px; }
+.scene h2 { font: 600 clamp(28px, 4.4vw, 40px)/1.1 var(--serif); letter-spacing: -.5px; margin-bottom: 14px; }
+.scene p { color: var(--mu); max-width: 30em; }
+.scene p + p { margin-top: 10px; }
+.scene .small { font-size: 15px; }
+.scene .tall { display: flex; justify-content: center; }
+.scene .tall img { width: min(260px, 70%); }
+.scene .plays { display: flex; justify-content: center; }
+.scene .plays img { width: min(420px, 100%); }
+.reels { position: relative; aspect-ratio: 1.5; }
+.reels .shot { position: absolute; width: 74%; }
+.reels .shot:first-child { left: 0; top: 0; }
+.reels .shot:last-child { right: 0; bottom: 0; }
+@media (min-width: 820px) {
+  .scene { grid-template-columns: 1fr 1.35fr; gap: 60px; padding-block: 72px; }
+  .scene.flip > :first-child { order: 2; }
+  .scene .shot.tilt-l { transform: rotate(-1.2deg); }
+  .scene .shot.tilt-r { transform: rotate(1.2deg); }
+}
 
-/* sections */
-section{padding-block:72px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.split.flip > :first-child{order:2}
-@media (max-width:900px){ .split{grid-template-columns:1fr} .split.flip > :first-child{order:0} }
-.copy{display:flex;flex-direction:column;gap:16px}
-.ticks{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-direction:column;gap:10px}
-.ticks li{display:flex;gap:10px;color:var(--mu)}
-.ticks li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:2px;background:var(--orange)}
-.deep .ticks li{color:var(--mu)}
+/* watches: Apple Watch's rounded screen and a round Wear OS face, thin dark edge */
+.watches { display: flex; justify-content: center; align-items: center; gap: 28px; }
+.watch { background: #17181B; padding: 4px; box-shadow: 0 26px 50px -30px rgba(35, 28, 15, .55); }
+.watch img { width: 100%; }
+.watch.apple { width: min(190px, 44%); border-radius: 34px; }
+.watch.apple img { border-radius: 30px; }
+.watch.round { width: min(200px, 46%); border-radius: 50%; }
+.watch.round img { border-radius: 50%; }
 
-.deep{background:#FFF4EA;color:var(--ink);border-block:1px solid #F3DCC6}
-.deep .lede{color:var(--mu)}
-.court{position:relative;overflow:hidden}
-.court::before{content:"";position:absolute;inset:0;background:url(img/home/court.jpg) center 60%/cover;opacity:.07}
-.court > *{position:relative}
-
-/* two phones */
-.pair{display:flex;align-items:center;gap:22px;justify-content:center;padding-inline:8px}
-.link{flex:0 0 40px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--link) 0 12px,transparent 12px 18px);filter:drop-shadow(0 0 8px rgba(57,217,138,.8))}
-
-/* upright phones row */
-.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.phones figure{margin:0;display:flex;flex-direction:column;gap:12px}
-.phones .port{background:#0B0B0D;border-radius:30px;padding:8px;box-shadow:0 18px 50px rgba(17,18,21,.18),0 0 0 3px #3A3D44}
-.phones .port img{border-radius:22px}
-.phones figcaption{display:flex;flex-direction:column;gap:4px}
-.phones figcaption b{font-size:17px}
-.phones figcaption span{color:var(--mu);font-size:15px}
-@media (max-width:760px){ .phones{grid-template-columns:1fr;max-width:340px;margin-inline:auto} }
-
-
-/* A generic iPhone: thin dark bezel, metal edge, Dynamic Island, side buttons. */
-.iphone{position:relative;background:#0E0F12;padding:7px;border-radius:44px;
-  box-shadow:0 0 0 2px #3A3D44,0 0 0 3.5px #8A8E96,0 0 0 5px #2A2C31,0 24px 60px rgba(17,18,21,.22)}
-.iphone img{border-radius:37px;width:100%}
-.iphone .isl{position:absolute;z-index:2;top:16px;left:50%;transform:translateX(-50%);width:30%;height:3.2%;min-height:18px;border-radius:999px;background:#000}
-.iphone.land{border-radius:clamp(14px,2.4vw,30px);padding:6px}
-.iphone.land img{border-radius:clamp(9px,2vw,25px)}
-/* Small phones in the pair: corners scale with the screen so they never turn oval. */
-.iphone.small{border-radius:clamp(14px,3vw,36px);padding:5px}
-.iphone.small img{border-radius:clamp(10px,2.5vw,30px)}
-.iphone.small .isl{top:2.2%;height:2.4%;min-height:0}
-@media (max-width:700px){ .pair{flex-direction:column} .pair > .iphone.land{width:100%;flex:none!important} .pair > .iphone.small{width:56%;flex-basis:auto!important} .link{transform:rotate(90deg);margin-block:14px} }
-.iphone.land .isl{top:50%;left:14px;transform:translateY(-50%);width:16px;height:22%;min-height:0}
-
-/* Grid and flex children shrink to the screen (big images made the page scroll sideways on phones). */
-.hero-grid > *, .split > *, .pair > *{min-width:0}
-@media (max-width:900px){ .hero-grid, .split{grid-template-columns:minmax(0,1fr)} }
 /* sports */
-.sports{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.sports span{font:700 14px "JetBrains Mono",monospace;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--card)}
+.sports { padding-block: 64px 8px; }
+.sports h2 { font: 600 clamp(26px, 4vw, 34px)/1.12 var(--serif); letter-spacing: -.4px; margin-bottom: 26px; }
+.sgrid { display: grid; gap: 32px 28px; }
+.sgrid figure { margin: 0; }
+.sgrid figcaption { margin-top: 12px; }
+.sgrid figcaption b { display: block; font-weight: 650; }
+.sgrid figcaption span { color: var(--mu); font-size: 16px; }
+.sports .more { color: var(--mu); margin-top: 24px; }
+@media (min-width: 720px) { .sgrid { grid-template-columns: 1fr 1fr; } }
 
-/* pro */
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
-.plan{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
-.plan.pro{border:2px solid var(--orange)}
-@media (max-width:760px){ .plans{grid-template-columns:1fr} }
+/* the rest, as a plain list */
+.also { padding-block: 64px 24px; }
+.also h2, .quiet h2, .closing h2 { font: 600 clamp(26px, 4vw, 34px)/1.12 var(--serif); letter-spacing: -.4px; margin-bottom: 22px; }
+.also ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0 48px; }
+.also li { padding: 14px 0; border-top: 1px solid var(--ln); }
+.also li b { display: block; font-weight: 650; }
+.also li span { color: var(--mu); font-size: 16px; }
+@media (min-width: 720px) { .also ul { grid-template-columns: 1fr 1fr; } }
 
-.flinks{display:flex;flex-wrap:wrap;gap:8px 18px}.flinks a{text-decoration:none}.flinks a:hover{text-decoration:underline}
-footer{border-top:1px solid var(--ln);padding-block:32px;color:var(--mu);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between}
-.note{max-width:1160px;margin:24px auto 0;padding:14px 18px;border-radius:12px;background:#FFF3E6;color:#6B3D10;font-size:14px;border:1px solid #F3D3B0}
-.club-strip{display:block;background:var(--deep);color:var(--deep-tx);text-decoration:none;font-size:15px}
-.club-strip .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;padding-block:10px;text-align:center}
-.club-strip b{font-weight:900}
-.club-strip span{color:var(--deep-mu)}
-.club-strip em{font-style:normal;font-weight:900;color:var(--orange);white-space:nowrap}
-.club-strip:hover em{text-decoration:underline}
-@media(max-width:640px){.club-strip span{display:none}}
+.quiet { margin-block: 48px 16px; padding: 32px 28px; background: var(--paper); border: 1px solid var(--ln); border-radius: 18px; display: grid; gap: 18px; }
+.quiet h2 { margin-bottom: 12px; }
+.quiet p { color: var(--mu); max-width: 36em; }
+.quiet .line { font: 600 14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: #EFEDE8; border-radius: 10px; padding: 12px 14px; display: inline-block; }
+@media (min-width: 820px) { .quiet { grid-template-columns: 1.5fr 1fr; align-items: center; padding: 42px 44px; } }
+
+.closing { text-align: center; padding-block: 56px 16px; }
+.closing h2 { font-size: clamp(30px, 4.8vw, 44px); margin-bottom: 14px; }
+.closing p { color: var(--mu); margin-bottom: 24px; }
+.closing .ctas { justify-content: center; }
+.closing .club { margin-top: 28px; font-size: 15.5px; color: var(--mu); }
+
+footer { border-top: 1px solid var(--ln); margin-top: 48px; padding-block: 26px 44px; color: var(--mu); font-size: 15px; display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+footer .links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+footer a { color: var(--tx); }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="/">Score<b>Frame</b></a>
+    <nav><a class="wide" href="#game">How it works</a><a class="wide club-link" href="club.html">Clubs</a><a class="wide" href="support.html">Support</a><a href="dashboard.html" id="signin">Sign in</a></nav>
+  </header>
 
-
-<a class="club-strip club-link" href="club.html#pricing"><div class="wrap"><b>Run a club?</b><span>One license for every team, from $10 per team per month.</span><em>See club plans</em></div></a>
-
-<header>
-  <div class="wrap bar">
-    <a class="mark" href="/" style="text-decoration:none">Score<b>Frame</b></a>
-    <nav onclick="if(event.target.tagName==='A'){const h=this.closest('header');h.classList.remove('open');const b=h.querySelector('.menu-btn');b.textContent='☰';b.setAttribute('aria-expanded','false')}"><a href="#film">Film</a><a href="#two">Two phones</a><a href="#families">Families</a><a href="club.html" class="club-link">Clubs</a><a href="features.html">Features</a><a href="videos.html">Videos</a><a href="score.html">Score a game</a><a href="support.html">Support</a><a href="dashboard.html" id="signin">Sign in</a></nav>
-    <span class="bar-right">
-      <a class="btn primary small" href="#get-app">Get the app</a>
-      <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"
-        onclick="const h=this.closest('header');const o=h.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'✕':'☰'">☰</button>
-    </span>
-  </div>
-</header>
-
-<main>
-  <div class="wrap hero" id="get-app">
-    <div class="hero-grid">
+  <main>
+    <section class="hero">
       <div>
-        <p class="eb">For parents, coaches and team volunteers</p>
-        <h1 style="margin-top:14px">The score is <span>in the video.</span></h1>
-        <p class="lede" style="margin-top:18px">Film the game on your phone and tap the score as it happens. ScoreFrame puts a live scoreboard into the recording, so the video is ready to share the moment the game ends.</p>
-        <div class="cta">
-          <a class="btn primary" href="https://apps.apple.com/us/app/scoreframe/id6762281454">App Store</a>
-          <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.scoreframe.android">Google Play</a>
+        <h1>Every game, from the first serve to the <em>drive home.</em></h1>
+        <p class="lead">ScoreFrame puts the score in the video, keeps the stats, and makes a highlight reel for every player.</p>
+        <div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/scoreframe/id6762281454">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.scoreframe.android">Google Play</a></div>
+        <p class="soon">Free to start, on iPhone and Android.</p>
+      </div>
+      <div class="pair" aria-hidden="true">
+        <div class="shot dev cam"><img src="img/home2/camera.jpg" width="1400" height="597" alt=""></div>
+        <div class="shot dev tall phone"><img src="img/home2/scorer.jpg" width="420" height="912" alt=""></div>
+      </div>
+    </section>
+
+    <section class="scenes" id="game">
+      <div class="scene">
+        <div>
+          <p class="when">First serve</p>
+          <h2>Tap the score. It's in the video.</h2>
+          <p>Prop up your phone and press record. Every point you tap goes on the scoreboard in the recording, so the video is ready to share when the game ends.</p>
         </div>
-        <p class="small-note">FREE TO START · IPHONE AND ANDROID</p>
+        <div class="shot tilt-r"><img src="img/home2/video_frame.jpg" width="1280" height="720" alt="A frame from the recording with the scoreboard in the top corner" loading="lazy"></div>
       </div>
-      <div class="iphone land"><i class="isl"></i><img src="img/home/camera.jpg" alt="ScoreFrame filming a volleyball match with the live scoreboard in the corner of the video"></div>
-    </div>
-    <div class="facts">
-      <span class="fact">12 sports</span><span class="fact">Live to YouTube</span><span class="fact">Score from a second phone or a browser</span><span class="fact">Player highlight reels</span><span class="fact">Team pages for families</span>
-    </div>
-  </div>
 
-  <section id="clubs" class="club-link">
-    <div class="wrap">
-      <div style="background:var(--deep);color:var(--deep-tx);border-radius:26px;padding:clamp(28px,4vw,44px) clamp(22px,4vw,48px);display:flex;flex-wrap:wrap;gap:28px 36px;align-items:center">
-        <div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:14px">
-          <p class="eb" style="color:#FFB477;margin:0">For clubs</p>
-          <h2 style="color:var(--deep-tx)">Running a club? Put every team on ScoreFrame.</h2>
-          <p class="lede" style="color:var(--deep-mu);margin:0;max-width:52ch">Pro for every coach on a club team, one YouTube channel for the club, tournaments, and a director console to set it all up. From $10 per team per month, with a 14-day free trial for up to 3 teams.</p>
-          <p style="display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 0"><a class="btn primary" href="club.html">ScoreFrame for clubs</a><a class="btn" href="club.html#demo" style="border-color:var(--deep-tx);color:var(--deep-tx)">See the director console</a></p>
+      <div class="scene flip">
+        <div>
+          <p class="when">From the bleachers</p>
+          <h2>Or let another parent keep score.</h2>
+          <p>They score from their own phone or any browser. The camera shows a green border while they're connected.</p>
         </div>
-        <div style="flex:0 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px">
-          <div style="display:flex;align-items:center;gap:12px;background:var(--deep2);border:1px solid #2E3038;border-radius:14px;padding:12px 14px"><span style="width:34px;height:34px;border-radius:10px;background:#17306E;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center">14S</span><b>14 Select</b><span style="margin-left:auto;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#39D98A">PRO</span></div>
-          <div style="display:flex;align-items:center;gap:12px;background:var(--deep2);border:1px solid #2E3038;border-radius:14px;padding:12px 14px"><span style="width:34px;height:34px;border-radius:10px;background:#17306E;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center">16N</span><b>16 National</b><span style="margin-left:auto;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#39D98A">PRO</span></div>
-          <div style="display:flex;align-items:center;gap:12px;background:var(--deep2);border:1px solid #2E3038;border-radius:14px;padding:12px 14px"><span style="width:34px;height:34px;border-radius:10px;background:#17306E;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center">18E</span><b>18 Elite</b><span style="margin-left:auto;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:#39D98A">PRO</span></div>
+        <div class="shot dev tilt-l"><img src="img/home2/linked.jpg" width="1700" height="808" alt="The camera phone recording with a green border while an iPhone keeps score, 18 to 14" loading="lazy"></div>
+      </div>
+
+      <div class="scene">
+        <div>
+          <p class="when">On the bench</p>
+          <h2>Or keep score from your watch.</h2>
+          <p>Tap a team's score on an Apple Watch or a Wear OS watch. Start, pause and mark highlights without touching the phone.</p>
+        </div>
+        <div class="watches">
+          <div class="watch apple"><img src="img/home2/watch_apple.png" width="416" height="496" alt="Apple Watch scoring a volleyball game: Hawks 18, Lions 15, set 2, recording and live" loading="lazy"></div>
+          <div class="watch round"><img src="img/home2/watch_wear.png" width="454" height="454" alt="Wear OS watch scoring the same game" loading="lazy"></div>
         </div>
       </div>
-    </div>
-  </section>
-  <section class="deep court" id="film">
-    <div class="wrap split">
-      <div class="copy">
-        <p class="eb">Film</p>
-        <h2>Tap the score. It's on the video.</h2>
-        <p class="lede">The picture gets most of the screen and the score sits beside it. Tap a team for a point; hold it to take one back.</p>
-        <ul class="ticks">
-          <li>Big video, Window or Full screen, the same three views for every sport.</li>
-          <li>Tag a kill, an ace or a goal to a player and it's clipped into their highlight reel.</li>
-          <li>Go live on YouTube with the scoreboard in the stream. ScoreFrame gets your channel ready a day ahead.</li>
-        </ul>
-      </div>
-      <div class="iphone land"><i class="isl"></i><img src="img/home/camera.jpg" alt="The camera screen while filming"></div>
-    </div>
-  </section>
 
-  <section id="two">
-    <div class="wrap">
-      <div class="copy" style="max-width:640px">
-        <p class="eb">Two phones</p>
-        <h2>One films. Someone else keeps score.</h2>
-        <p class="lede">Prop the camera phone on a tripod and keep score from the bleachers on another phone, or in any browser with a code. A green border on the camera tells you it's linked.</p>
+      <div class="scene flip">
+        <div>
+          <p class="when">Every rally</p>
+          <h2>Tap what happened, then who.</h2>
+          <p>Kill, ace, block, dig. Each stat goes to the player and saves a clip for her highlight reel.</p>
+          <p>Wrong team? Hold its +1 to take the point back.</p>
+          <p class="small">Volleyball, with Pro. <a href="how/volleyball.html">How scoring and stats work</a></p>
+        </div>
+        <div class="shot dev tilt-r"><img src="img/home2/stats.jpg" width="1700" height="808" alt="The camera phone's stats screen: the live picture, the score, Kill picked and the roster asking who got it" loading="lazy"></div>
       </div>
-      <div class="pair" style="margin-top:36px">
-        <div class="iphone land" style="flex:1 1 0;min-width:0"><i class="isl"></i><img src="img/home/camera_linked.jpg" alt="Camera phone with a green border: Jamie's iPhone is scoring"></div>
-        <div class="link" aria-hidden="true"></div>
-        <div class="iphone small" style="flex:0 0 26%"><i class="isl"></i><img src="img/home/scorer.jpg" alt="Scoring phone showing the camera's picture: Coach's iPhone is filming"></div>
-      </div>
-    </div>
-  </section>
 
-  <section id="families" style="background:var(--card);border-block:1px solid var(--ln)">
-    <div class="wrap">
-      <div class="copy" style="max-width:640px">
-        <p class="eb">For families</p>
-        <h2>A page for every team, every game.</h2>
-        <p class="lede">Share a team page and families follow along: today's game, the season, box scores and every play linked to the moment in the video. No account needed to watch.</p>
+      <div class="scene">
+        <div>
+          <p class="when">After the match</p>
+          <h2>Clean up the plays before you leave the gym.</h2>
+          <p>Review this game shows any play that still needs a player and checks the score. Only the reels that changed get rebuilt.</p>
+        </div>
+        <div class="shot tilt-l plays"><img src="img/home2/plays.jpg" width="424" height="392" alt="The game's scoring plays, each with Watch, and an Edit button" loading="lazy"></div>
       </div>
-      <div class="phones" style="margin-top:40px">
-        <figure><div class="iphone"><i class="isl"></i><img src="img/home/today.jpg" alt="Today: your next game"></div><figcaption><b>Game day</b><span>Your next game, one tap from Go.</span></figcaption></figure>
-        <figure><div class="iphone"><i class="isl"></i><img src="img/home/game.jpg" alt="Game page with box score and plays"></div><figcaption><b>Game page</b><span>Box score and every play, linked to the video.</span></figcaption></figure>
-        <figure><div class="iphone"><i class="isl"></i><img src="img/home/season.jpg" alt="Season schedule"></div><figcaption><b>Season</b><span>The whole schedule, tournaments included.</span></figcaption></figure>
-      </div>
-    </div>
-  </section>
 
-  <section>
-    <div class="wrap split flip">
-      <div class="copy">
-        <p class="eb">Every sport</p>
-        <h2>Built for how each sport is scored.</h2>
-        <p class="lede">Sets and serves in volleyball, downs and the field in football, the full scorebook in baseball, frame by frame in bowling.</p>
-        <div class="sports"><span>🏐 Volleyball</span><span>🏀 Basketball</span><span>⚽ Soccer</span><span>🏈 Football</span><span>⚾ Baseball</span><span>🥎 Softball</span><span>🏒 Hockey</span><span>🥍 Lacrosse</span><span>🎳 Bowling</span><span>🎾 Tennis</span><span>🏓 Pickleball</span><span>🎯 Any other sport</span></div>
+      <div class="scene flip">
+        <div>
+          <p class="when">On the drive home</p>
+          <h2>Every player gets a highlight reel.</h2>
+          <p>Families open the team page for the box score, the full video and their kid's highlights.</p>
+        </div>
+        <div class="reels">
+          <div class="shot"><img src="img/home2/reel_title.jpg" width="960" height="540" alt="Highlight reel title card for Mia Hall: 1 kill, 1 ace" loading="lazy"></div>
+          <div class="shot"><img src="img/home2/reel_play.jpg" width="960" height="540" alt="A clip from the reel: Mia Hall, ace" loading="lazy"></div>
+        </div>
       </div>
-      <div class="copy">
-        <p class="eb">Tournaments</p>
-        <h3 style="font-size:26px">Pools, brackets and every match in one place.</h3>
-        <p class="lede">Build the pools and bracket, start the next match from GO, and families see results as they happen.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="court" id="pro" style="background:var(--card)">
-    <div class="wrap">
-      <p class="eb">Free and Pro</p>
-      <h2 style="margin-top:12px">Free to start. Pro when you want more.</h2>
-      <div class="plans">
-        <div class="plan"><h3>Free</h3><p class="lede">Record and score every sport, a second phone or browser keeps score, team pages, live streaming with a time limit.</p></div>
-        <div class="plan pro"><h3>Pro</h3><p class="lede">4K, no watermark, unlimited highlights and streaming, player highlight reels, the baseball scorebook. Try it free first.</p></div>
+    <section class="sports">
+      <h2>Every sport, scored its own way.</h2>
+      <div class="sgrid">
+        <figure><div class="shot dev"><img src="img/home2/sport_basketball.jpg" width="1400" height="665" alt="Basketball: North Ridge 19, Lakeside Hawks 24, with +1, +2 and +3 for each team" loading="lazy"></div><figcaption><b>Basketball</b><span>Points by 1, 2 or 3, team fouls and the bonus.</span></figcaption></figure>
+        <figure><div class="shot dev"><img src="img/home2/sport_soccer.jpg" width="1400" height="665" alt="Soccer: Lakeside Hawks 2, Westfield United 1, with the match clock and shots" loading="lazy"></div><figcaption><b>Soccer</b><span>Goals, shots and cards, with the match clock.</span></figcaption></figure>
+        <figure><div class="shot dev"><img src="img/home2/sport_baseball.jpg" width="1400" height="665" alt="Baseball: top of the first, Mill Creek 2, a runner on first, a 2 and 1 count" loading="lazy"></div><figcaption><b>Baseball</b><span>Balls, strikes, outs and runners on the diamond.</span></figcaption></figure>
+        <figure><div class="shot dev"><img src="img/home2/sport_bowling.jpg" width="1400" height="665" alt="Bowling head to head: Sam Ortiz 40, Jordan Lee 37, frame by frame" loading="lazy"></div><figcaption><b>Bowling</b><span>Every frame, for one bowler, head to head or a whole team.</span></figcaption></figure>
       </div>
-      <p style="margin-top:18px"><a href="features.html" style="font-weight:700">Everything Free and Pro include →</a></p>
-    </div>
-  </section>
-  <script>
-  // Inside the apps' web views (game pages link home) nothing may lead to the club purchase.
-  if (window.ScoreFrameApp || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.scoreFrameShareText)) document.querySelectorAll('.club-link').forEach(function (e) { e.style.display = 'none'; });
-  </script>
-</main>
+      <p class="more">Also volleyball, football, softball, hockey, lacrosse, tennis and pickleball.</p>
+    </section>
 
-<footer>
-  <div class="wrap">
-    <span><span class="mark" style="font-size:18px">Score<b>Frame</b></span> · © 2026 Glavin Labs LLC</span>
-    <span class="flinks"><a href="videos.html">How-to videos</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a><a href="https://www.reddit.com/r/ScoreFrame/" target="_blank" rel="noopener">r/ScoreFrame</a></span>
-  </div>
-</footer>
+    <section class="also">
+      <h2>Also in there</h2>
+      <ul>
+        <li><b>Practices and reminders</b><span>Families get the schedule and a heads-up before each practice.</span></li>
+        <li><b>Live on YouTube</b><span>The scoreboard is in the stream, and families watch from the team page.</span></li>
+        <li><b>Tournaments</b><span>Pools and brackets, with results as they happen.</span></li>
+        <li><b>Schedule from a screenshot</b><span>Or a league page. Games go on families' phone calendars.</span></li>
+        <li><b>A YouTube channel for the team</b><span>Every game the team films goes to one place.</span></li>
+        <li><b>Celebrations</b><span>Strike, ace and goal animations, right in the video.</span></li>
+      </ul>
+    </section>
+
+    <section class="closing">
+      <h2>Bring a phone to the next game.</h2>
+      <p>Free to start. Pro adds player stats, highlight reels, 4K and no watermark.</p>
+      <div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/scoreframe/id6762281454">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.scoreframe.android">Google Play</a></div>
+      <p class="club club-link">Running a club? <a href="club.html">Put every team on ScoreFrame</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="links"><a href="videos.html">How-to videos</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a><a href="https://www.reddit.com/r/ScoreFrame/" target="_blank" rel="noopener">r/ScoreFrame</a></div>
+    <div>© 2026 Glavin Labs LLC</div>
+  </footer>
+</div>
+
+<script>
+// Inside the apps' web views (game pages link home) nothing may lead to the club purchase.
+if (window.ScoreFrameApp || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.scoreFrameShareText)) document.querySelectorAll('.club-link').forEach(function (e) { e.style.display = 'none'; });
+</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
