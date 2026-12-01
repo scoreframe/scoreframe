@@ -34,10 +34,22 @@ p { margin: 0; }
 header.top { display: flex; align-items: center; gap: 12px; padding-block: 16px; }
 .mark { font: 900 23px/1 Archivo, var(--sans); letter-spacing: -.02em; color: var(--tx); text-decoration: none; }
 .mark b { color: #E07A1F; }
+header.top { position: relative; }
 header.top nav { margin-left: auto; display: flex; gap: 22px; align-items: center; font-size: 15.5px; }
 header.top nav a { color: var(--tx); text-decoration: none; }
 header.top nav a:hover { text-decoration: underline; }
-@media (max-width: 480px) { header.top nav a.wide { display: none; } }
+.menu-btn { display: none; margin-left: auto; min-width: 44px; min-height: 44px; border: 1.5px solid var(--ln); border-radius: 12px; background: var(--paper); color: var(--tx); font-size: 18px; cursor: pointer; }
+/* Phones: the links fold into a menu under the bar. */
+@media (max-width: 760px) {
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  header.top nav { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 5; flex-direction: column; align-items: stretch; gap: 0;
+    background: var(--paper); border: 1px solid var(--ln); border-radius: 14px; padding: 6px 0; box-shadow: 0 18px 40px -24px rgba(35, 28, 15, .45); }
+  header.top.open nav { display: flex; }
+  header.top nav a { padding: 12px 18px; }
+}
+.more-link { margin-top: 14px; font-weight: 650; }
+.more-link a { color: var(--when); text-decoration: none; }
+.more-link a:hover { text-decoration: underline; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 12px; background: var(--orange); color: #22160A; font-weight: 650; text-decoration: none; font-size: 16px; }
 .btn.ghost { background: transparent; color: var(--tx); box-shadow: inset 0 0 0 1.5px var(--tx); }
@@ -138,7 +150,9 @@ footer a { color: var(--tx); }
 <div class="wrap">
   <header class="top">
     <a class="mark" href="/">Score<b>Frame</b></a>
-    <nav><a class="wide" href="#game">How it works</a><a class="wide club-link" href="club.html">Clubs</a><a class="wide" href="support.html">Support</a><a href="dashboard.html" id="signin">Sign in</a></nav>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"
+      onclick="const h=this.closest('header');const o=h.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'✕':'☰'">☰</button>
+    <nav aria-label="Main"><a href="how/">How it works</a><a class="club-link" href="club.html">Volleyball clubs</a><a href="score.html">Score a game</a><a href="support.html">Support</a><a href="dashboard.html" id="signin">Sign in</a></nav>
   </header>
 
   <main>
@@ -192,7 +206,8 @@ footer a { color: var(--tx); }
           <h2>Tap what happened, then who.</h2>
           <p>Kill, ace, block, dig. Each stat goes to the player and saves a clip for her highlight reel.</p>
           <p>Wrong team? Hold its +1 to take the point back.</p>
-          <p class="small">Volleyball, with Pro. <a href="how/volleyball.html">How scoring and stats work</a></p>
+          <p class="small">Volleyball, with Pro.</p>
+          <p class="more-link"><a href="how/volleyball.html">How volleyball scoring and stats work ›</a></p>
         </div>
         <div class="shot dev tilt-r"><img src="img/home2/stats.jpg" width="1700" height="808" alt="The camera phone's stats screen: the live picture, the score, Kill picked and the roster asking who got it" loading="lazy"></div>
       </div>
@@ -246,12 +261,12 @@ footer a { color: var(--tx); }
       <h2>Bring a phone to the next game.</h2>
       <p>Free to start. Pro adds player stats, highlight reels, 4K and no watermark.</p>
       <div class="ctas"><a class="btn" href="https://apps.apple.com/us/app/scoreframe/id6762281454">App Store</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.scoreframe.android">Google Play</a></div>
-      <p class="club club-link">Running a club? <a href="club.html">Put every team on ScoreFrame</a>.</p>
+      <p class="club club-link">Running a volleyball club? <a href="club.html">Put every team on ScoreFrame</a>.</p>
     </section>
   </main>
 
   <footer>
-    <div class="links"><a href="videos.html">How-to videos</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a><a href="https://www.reddit.com/r/ScoreFrame/" target="_blank" rel="noopener">r/ScoreFrame</a></div>
+    <div class="links"><a href="features.html">Features</a><a href="videos.html">How-to videos</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a><a href="https://www.reddit.com/r/ScoreFrame/" target="_blank" rel="noopener">r/ScoreFrame</a></div>
     <div>© 2026 Glavin Labs LLC</div>
   </footer>
 </div>
