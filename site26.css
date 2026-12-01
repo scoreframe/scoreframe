@@ -65,3 +65,22 @@ body.sf26 .btn.primary, body.sf26 .s-btn, body.sf26 .btn-primary, body.sf26 a.ct
 /* Privacy's section badge and What's New's month line were pills/rules in the old look. */
 body.sf26 section > .badge:first-child { background: none !important; border: 0 !important; padding: 0 !important; display: block; margin-bottom: 4px; }
 body.sf26 .month-label { border: 0 !important; padding-bottom: 6px !important; }
+
+/* Dark bands keep light headings (clubs page pricing band, summaries, the console demo bar). */
+body.sf26 .s-dark h1, body.sf26 .s-dark h2, body.sf26 .s-dark h3, body.sf26 .summary h2, body.sf26 .summary h3,
+body.sf26 .demo-top h1, body.sf26 .demo-top h2 { color: #F1EEE9 !important; }
+body.sf26 .s-dark .s-eb, body.sf26 .s-dark .eb { color: #FFB477 !important; }
+
+/* The clubs page keeps its own bar (it carries the signed-in director tabs), in the light look. */
+body.sf26 header.top { background: #F5F5F2 !important; color: #1F1D22 !important; border-bottom: 1px solid #E1DED8; }
+body.sf26 header.top .brand { color: #1F1D22 !important; }
+body.sf26 header.top .brand .tile { display: none; }
+body.sf26 header.top .brand .word { font: 900 23px/1 Archivo, var(--sf-sans); letter-spacing: -.02em; }
+body.sf26 header.top .brand .word b { color: #E07A1F; }
+body.sf26 header.top .pill-club { color: #5D5962; border-color: #E1DED8; }
+body.sf26 header.top nav.tabs button { color: #5D5962; }
+body.sf26 header.top nav.tabs button[aria-current="page"] { color: #1F1D22; }
+body.sf26 header.top .who { color: #5D5962; }
+body.sf26 header.top .who select { background: #FCFCFA; color: #1F1D22; border-color: #E1DED8; }
+body.sf26 header.top .who button { color: #1F1D22; border-color: #E1DED8; }
+body.sf26 header.top .sf-nav { margin-left: auto; }

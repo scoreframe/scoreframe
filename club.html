@@ -232,11 +232,15 @@ dialog.demo[open] { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site26.css?v=2">
 </head>
-<body>
+<body class="sf26">
 <header class="top">
   <a class="brand" href="/"><img class="tile" src="/apple-touch-icon.png" alt="" width="30" height="30" style="object-fit:cover;"><span class="word">Score<b>Frame</b></span></a>
-  <span class="pill-club">CLUB</span>
+  <span class="pill-club">VOLLEYBALL CLUBS</span>
   <nav class="tabs hide" id="tabs" aria-label="Club sections">
     <button type="button" data-tab="teams">Teams</button>
     <button type="button" data-tab="billing">License &amp; billing</button>
@@ -544,8 +548,8 @@ function renderSignIn() {
 
   <section class="s-wrap s-hero">
     <div class="s-copy">
-      <div class="s-eb">ScoreFrame for clubs · volleyball first</div>
-      <h1>Every team in your club, filmed, scored and streamed.</h1>
+      <div class="s-eb">ScoreFrame for volleyball clubs</div>
+      <h1>Every team in your volleyball club, filmed, scored and streamed.</h1>
       <p class="s-lede">One director sets up the teams and coaches. Every coach on a club team gets ScoreFrame Pro on their phone, and every game goes to the club's own YouTube channel.</p>
       <div class="s-row"><button class="s-btn big" type="button" data-signin="up">Start a ${STORE_PRICE.trialDays}-day trial</button><button class="s-btn big line" type="button" id="demoBtn">See the director console</button></div>
       <div class="s-fine">Trial: up to ${STORE_PRICE.trialTeams} teams for ${STORE_PRICE.trialDays} days. No card. Coaches use the free ScoreFrame app.</div>
