@@ -84,3 +84,14 @@ body.sf26 header.top .who { color: #5D5962; }
 body.sf26 header.top .who select { background: #FCFCFA; color: #1F1D22; border-color: #E1DED8; }
 body.sf26 header.top .who button { color: #1F1D22; border-color: #E1DED8; }
 body.sf26 header.top .sf-nav { margin-left: auto; }
+
+/* Phone screenshots on the how-it-works pages: a thin dark edge with small corners (Eric: the thick frames looked fake). */
+body.sf26 .ph { padding: 3px !important; border-radius: 15px !important; background: #17181B !important; box-shadow: 0 26px 50px -30px rgba(35, 28, 15, .55) !important; }
+body.sf26 .ph img { border-radius: 12px !important; }
+body.sf26 .ph.wide { border-radius: 11px !important; }
+body.sf26 .ph.wide img { border-radius: 8px !important; }
+/* Section cards and the how-it-works sport cards: hairline, not heavy. */
+body.sf26 .card h3 { font-size: 19px; }
+/* Whole-card links keep normal text colours (only the button is orange). */
+body.sf26 a.sport { color: #1F1D22; text-decoration: none; }
+body.sf26 a.sport p { color: #5D5962; }

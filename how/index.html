@@ -32,8 +32,9 @@ h1, h2 { margin: 0; text-wrap: balance; }
 .hero { padding-block: 56px 28px; display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
 .hero h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
 .hero p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--mu); }
-/* One card per sport guide; add basketball and baseball here when their pages exist. */
+/* One card per sport guide. */
 .sports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; padding-bottom: 64px; }
+.sport:has(img) img { aspect-ratio: 1688 / 780; }
 .sport { background: var(--card); border: 1px solid var(--ln); border-radius: 18px; overflow: hidden; color: var(--ink); text-decoration: none; display: flex; flex-direction: column; }
 .sport:hover { border-color: var(--orange); color: var(--ink); }
 .sport img { display: block; width: 100%; height: auto; aspect-ratio: 1688 / 780; object-fit: cover; background: #1B1D23; }
@@ -48,7 +49,7 @@ h1, h2 { margin: 0; text-wrap: balance; }
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site26.css?v=4">
+<link rel="stylesheet" href="/site26.css?v=6">
 </head>
 <body class="sf26">
 <div class="sf-top" role="banner">
@@ -66,6 +67,14 @@ h1, h2 { margin: 0; text-wrap: balance; }
     <a class="sport" href="volleyball.html">
       <img src="img/vb/cam_stats_who.jpg" width="1688" height="780" alt="Volleyball stat and player buttons beside the camera picture">
       <div><div class="s-eb">Volleyball</div><h2>Keeping score and stats</h2><p>Tap what happened, then who. Player stats, highlights for every player, and one review after the game.</p><span class="go">See how volleyball works ›</span></div>
+    </a>
+    <a class="sport" href="basketball.html">
+      <img src="img/bb/stats.jpg" width="1700" height="808" alt="Basketball stat buttons beside the camera picture, with the five on the court" loading="lazy">
+      <div><div class="s-eb">Basketball</div><h2>Keeping score and stats</h2><p>Pick the player, then the stat. Points, rebounds, assists, steals and blocks, and a clip for every basket.</p><span class="go">See how basketball works ›</span></div>
+    </a>
+    <a class="sport" href="baseball.html">
+      <img src="img/bs/scorebook.jpg" width="1700" height="808" alt="The baseball scorebook on the camera phone, with the defense on the field and the pitch count" loading="lazy">
+      <div><div class="s-eb">Baseball and softball</div><h2>Keeping score, pitch by pitch</h2><p>Balls, strikes, runs and outs, or the full scorebook with the batting order, every at-bat and the pitch count.</p><span class="go">See how baseball works ›</span></div>
     </a>
   </section>
   <div class="sf-foot" role="contentinfo"><div class="links"><a href="/features.html">Features</a><a href="/videos.html">How-to videos</a><a href="/support.html">Support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/delete-account.html">Delete account</a></div><div>© 2026 Glavin Labs LLC</div></div>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://scoreframe.app/how/basketball.html">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="How basketball scoring and player stats work in ScoreFrame: three ways to keep score, picking the player then the stat, highlights from made baskets, and scoring from your watch.">
+<title>Basketball Scoring and Stats · ScoreFrame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+/* One page per sport, same pattern as how/volleyball.html; site26.css gives the site look. */
+:root {
+  color-scheme: light;
+  --paper: #F5F5F2; --card: #FFFFFF; --ink: #1C1B1F; --mu: #5A565F; --ln: #E2DFDA; --ln2: #EFECE7;
+  --deep: #111215; --deep2: #1B1C21; --deep-tx: #F1EEE9; --deep-mu: #A9ADB6;
+  --orange: #FF9640; --on-orange: #1A1004; --link: #A64F0A; --link-h: #7A3906;
+  --win: #146B3D; --win-bg: #E3F5EA; --lose: #B3121D; --lose-bg: #FFE3E3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink);
+  font-family: Archivo, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--link); } a:hover { color: var(--link-h); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+p { margin: 0; }
+img { max-width: 100%; height: auto; display: block; }
+
+.s-wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; width: 100%; }
+.s-top { border-bottom: 1px solid var(--ln); background: var(--paper); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.s-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-block: 14px; }
+.s-mark { font-weight: 900; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.s-mark b { color: #E07A1F; } .s-mark span { font: 700 11px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; color: var(--link); margin-left: 6px; }
+.s-nav nav { display: flex; flex-wrap: wrap; gap: 4px 22px; flex: 1 1 auto; font-weight: 700; font-size: 15px; }
+.s-nav nav a { color: var(--ink); text-decoration: none; } .s-nav nav a:hover { color: var(--link); }
+.s-btn { height: 42px; padding: 0 18px; border-radius: 12px; background: var(--orange); color: var(--on-orange); font-weight: 900; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.s-btn:hover { color: var(--on-orange); filter: brightness(.97); }
+.s-eb { font: 700 12px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--link); }
+@media (max-width: 760px) { .s-nav nav { order: 3; width: 100%; } }
+
+.hero { padding-block: 56px 24px; display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+.hero h1 { font-size: clamp(38px, 5.4vw, 60px); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+.lede { font-size: 19px; line-height: 1.5; color: var(--mu); max-width: 62ch; }
+
+.sec { padding-block: 44px; display: flex; flex-direction: column; gap: 24px; border-top: 1px solid var(--ln); }
+.head { display: flex; flex-direction: column; gap: 10px; max-width: 720px; }
+.sec h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.04; font-weight: 900; letter-spacing: -.015em; }
+.sec .lead { font-size: 17px; line-height: 1.55; color: var(--mu); max-width: 64ch; }
+.tag { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 4px 10px; border-radius: 99px; background: var(--orange); color: var(--on-orange); font: 700 11px "JetBrains Mono", monospace; letter-spacing: .1em; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--ln); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.card h3 { font-size: 19px; font-weight: 900; }
+.card p { color: var(--mu); line-height: 1.5; }
+.card .best { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ln2); font-size: 14px; color: var(--mu); }
+.card .best b { color: var(--ink); }
+
+.ph { border-radius: 26px; padding: 6px; background: #1B1D23; box-shadow: 0 1px 2px rgba(20,22,27,.1), 0 14px 32px rgba(20,22,27,.16); }
+.ph img { border-radius: 20px; width: 100%; }
+.ph.wide { border-radius: 22px; } .ph.wide img { border-radius: 16px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+figcaption { font-size: 15px; color: var(--mu); line-height: 1.5; }
+figcaption b { color: var(--ink); }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 28px; align-items: start; }
+.shots figure h3 { font-size: 18px; font-weight: 900; }
+.wide-fig { max-width: 860px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } .split .ph { max-width: 320px; } }
+.steps { display: flex; flex-direction: column; gap: 18px; }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
+.num { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.step h3 { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+.step p { color: var(--mu); line-height: 1.5; }
+.key { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 14px; color: var(--mu); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid; }
+.note { background: var(--card); border: 1px solid var(--ln); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; color: var(--mu); }
+.note b { color: var(--ink); }
+.mini { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 18px; align-items: center; }
+
+.opts { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--ln); border-radius: 16px; overflow: hidden; font-size: 16px; }
+.opts th { text-align: left; vertical-align: top; width: 150px; padding: 14px 16px; font: 700 12px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mu); border-bottom: 1px solid var(--ln2); }
+.opts td { vertical-align: top; padding: 14px 16px; line-height: 1.5; border-bottom: 1px solid var(--ln2); }
+.opts tr:last-child th, .opts tr:last-child td { border-bottom: 0; }
+@media (max-width: 560px) { .opts th { width: 96px; } }
+
+.who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.who ul { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; color: var(--mu); }
+.who li::marker { color: var(--link); }
+.privacy { background: var(--deep); color: var(--deep-tx); border-radius: 18px; padding: 24px; display: flex; gap: 16px; align-items: flex-start; }
+.privacy h3 { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+.privacy p { color: var(--deep-mu); line-height: 1.5; }
+.lock { width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px; background: #2A1C10; color: var(--orange); display: flex; align-items: center; justify-content: center; }
+
+.end { padding-block: 40px 56px; border-top: 1px solid var(--ln); display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+.end p { color: var(--mu); }
+.foot { display: flex; flex-wrap: wrap; gap: 10px 24px; padding-block: 0 40px; font-size: 14px; color: var(--mu); } .foot a { color: var(--mu); }
+.watch { width: min(220px, 60%); background: #17181B; padding: 4px; border-radius: 38px; }
+.watch img { border-radius: 34px; width: 100%; }
+.pair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 760px) { .pair2 { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site26.css?v=6">
+</head>
+<body class="sf26">
+<div class="sf-top" role="banner">
+  <a class="sf-mark" href="/">Score<b>Frame</b></a>
+  <button class="sf-menu" type="button" aria-label="Menu" aria-expanded="false" onclick="const h=this.closest('.sf-top');const o=h.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'✕':'☰'">☰</button>
+  <div class="sf-nav" role="navigation" aria-label="Main"><a aria-current="page" href="/how/">How it works</a><a class="club-link" href="/club.html">Volleyball clubs</a><a href="/score.html">Score a game</a><a href="/support.html">Support</a><a href="/dashboard.html">Sign in</a></div>
+</div>
+
+<main>
+<section class="s-wrap hero">
+  <div class="s-eb">How it works · Basketball</div>
+  <h1>Keeping score and stats</h1>
+  <p class="lede">How your team keeps score, tracks each player's points and stats, and gets every player's highlights from the same taps.</p>
+</section>
+
+<section id="score" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">Who keeps score</div>
+    <h2>Three ways to keep score</h2>
+    <p class="lead">Every game starts with one phone filming. Whoever keeps score, the scoreboard goes onto the video as it happens.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>On the camera phone</h3><p>One person, one phone. The phone films from a tripod and the score buttons sit beside the picture.</p><div class="best"><b>Suits:</b> a parent or coach filming on their own.</div></div>
+    <div class="card"><h3>On a second phone</h3><p>Someone else keeps score on their own phone while the camera phone films. They can also start, pause and stop the recording. The phones connect over Wi-Fi, Bluetooth or the internet.</p><div class="best"><b>Suits:</b> a coach or parent on the bench.</div></div>
+    <div class="card"><h3>In a browser or on a watch</h3><p>No app needed in a browser: open the game's code and keep score. Or tap the score on an Apple Watch or a Wear OS watch.</p><div class="best"><b>Suits:</b> a parent in the stands.</div></div>
+  </div>
+  <figure class="wide-fig">
+    <div class="ph wide"><img src="img/bb/score.jpg" width="1400" height="665" loading="lazy" alt="The camera phone scoring basketball: North Ridge 19, Lakeside Hawks 24, with +1, +2 and +3 for each team, team fouls and possession"></div>
+    <figcaption><b>Scoring on the camera phone.</b> +1, +2 and +3 for each team, team fouls with how many are left before the bonus, the quarter and possession. Hold a button to take points back.</figcaption>
+  </figure>
+</section>
+
+<section id="stats" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">During the game · Player stats</div>
+    <h2>Pick the player, then the stat</h2>
+    <p class="lead">With your roster in the team, the Stats view puts each player's number above the stat buttons.</p>
+  </div>
+  <figure class="wide-fig">
+    <div class="ph wide"><img src="img/bb/stats.jpg" width="1700" height="808" loading="lazy" alt="Basketball Stats view: the live picture, Lakeside Hawks 13, North Ridge 8, five players on the court with number 5 Jada picked, and FT, 2PT, 3PT, rebounds, assist, steal, block, foul and timeout buttons"></div>
+    <figcaption><b>The Stats view on the camera phone.</b> The five on the court sit above the buttons, with the bench a tap away. Jada (#5) is picked, so the next stat is hers.</figcaption>
+  </figure>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div><h3>Put your five on the court</h3><p>Hold a player's number to put them in. Hold a player on the court to sub them out.</p></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Tap the player, then the stat</h3><p>Free throw, 2, 3, offensive or defensive rebound, assist, steal, block or foul. The player stays picked for the next stat.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h3>No time to pick? It still counts</h3><p>With nobody picked, the points and stats go to the team. Plays lists every stat, and any one can be taken back.</p></div></div>
+  </div>
+</section>
+
+<section class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">Highlights</div>
+    <h2>Every basket makes a clip</h2>
+    <p class="lead">While recording, each made basket, assist, steal and block marks a clip for the player who made it. Rebounds don't, so the reel stays short. After the game, each player's clips go into their own highlight reel.</p>
+  </div>
+</section>
+
+<section class="s-wrap sec">
+  <div class="pair2">
+    <div class="head">
+      <div class="s-eb">On the bench</div>
+      <h2>Or keep score from your watch</h2>
+      <p class="lead">+2 and +3 for each team, team fouls and the bonus, and Undo, on an Apple Watch or a Wear OS watch. It scores the game on the phone, so the video's scoreboard follows.</p>
+    </div>
+    <div class="watch"><img src="img/bb/watch.png" width="416" height="496" loading="lazy" alt="Apple Watch scoring basketball: Hawks 52, Lions 47, third quarter, with +2 and +3 for each team"></div>
+  </div>
+</section>
+
+<section id="families" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">What families see</div>
+    <h2>The game page has the rest</h2>
+    <p class="lead">Families following the team see the live score, the final score by quarter and the box score on the game page, and the video when it's up.</p>
+  </div>
+</section>
+<section class="s-wrap end">
+  <p>Questions? Write to <a href="mailto:support@scoreframe.app">support@scoreframe.app</a> and you'll hear back from a person.</p>
+  <a class="s-btn" href="/how/">All sports</a>
+</section>
+<div class="sf-foot" role="contentinfo"><div class="links"><a href="/features.html">Features</a><a href="/videos.html">How-to videos</a><a href="/support.html">Support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/delete-account.html">Delete account</a></div><div>© 2026 Glavin Labs LLC</div></div>
+<script>if (window.ScoreFrameApp || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.scoreFrameShareText)) document.querySelectorAll('.club-link').forEach(function (e) { e.style.display = 'none'; });</script>
+</main>
+</body>
+</html>
