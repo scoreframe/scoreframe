@@ -627,6 +627,87 @@ body { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
 /* Haptic flash animation */
 .flash { animation: flash 0.15s ease-out; }
 @keyframes flash { 0% { filter: brightness(1.3); } 100% { filter: brightness(1); } }
+
+/* ── Team stats (volleyball) — GAME_REVIEW_SPEC.md, Eric 2026-11-30 ──
+   Same screen as the apps' scoring phone: the stat first, then who. */
+:root { --ts-win-bg:#13221A; --ts-win-edge:#2E5A3E; --ts-win-tx:#7FD3A0;
+        --ts-lose-bg:#2A1614; --ts-lose-edge:#5A2E28; --ts-lose-tx:#FF8A7A; }
+body.theme-light { --ts-win-bg:#E3F4EA; --ts-win-edge:#9BD3B0; --ts-win-tx:#1E7A45;
+        --ts-lose-bg:#FBE4E1; --ts-lose-edge:#E8A39B; --ts-lose-tx:#B3261E; }
+.ts-wrap { display:flex; flex-direction:column; gap:8px; }
+.ts-row { display:flex; gap:6px; align-items:center; }
+.ts-seg { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; border-radius:11px;
+          background:var(--bg-surface); border:1px solid var(--bg-hover); }
+.ts-seg button { height:32px; border:0; border-radius:8px; background:transparent; color:var(--text-secondary);
+                 font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.ts-seg button.on { background:var(--bg-elevated); color:var(--text-primary); font-weight:800; }
+.ts-plus { flex:1; min-height:48px; border-radius:12px; border:1.5px solid; color:var(--text-primary); font:inherit;
+           font-size:15px; font-weight:900; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+.ts-plus small { font-size:11px; font-weight:600; color:var(--text-secondary); }
+.ts-label { font-family:ui-monospace, Menlo, monospace; font-size:10px; font-weight:700; letter-spacing:0.1em; color:var(--text-secondary); }
+.ts-stats { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; }
+.ts-stat { grid-column:span 2; min-height:72px; border-radius:14px; border:1.5px solid var(--bg-hover);
+           background:var(--bg-surface); color:var(--text-primary); font:inherit; cursor:pointer;
+           display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:0 4px; }
+.ts-stat.wide { grid-column:span 3; }
+.ts-stat b { font-size:19px; font-weight:900; }
+.ts-stat span { font-size:11px; font-weight:700; color:var(--text-secondary); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ts-stat.win { background:var(--ts-win-bg); border-color:var(--ts-win-edge); } .ts-stat.win span { color:var(--ts-win-tx); }
+.ts-stat.lose { background:var(--ts-lose-bg); border-color:var(--ts-lose-edge); } .ts-stat.lose span { color:var(--ts-lose-tx); }
+.ts-stat.picked { background:var(--accent); border-color:var(--accent); color:#1A1004; }
+.ts-stat.picked span { color:#1A1004; }
+.ts-head { display:flex; align-items:center; gap:8px; min-height:28px; }
+.ts-head .ts-label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ts-head .ts-label.hot { color:var(--accent); }
+.ts-note { font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ts-hbtn { height:28px; padding:0 10px; border-radius:8px; border:1px solid var(--bg-hover); background:transparent;
+           color:var(--text-primary); font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.ts-hbtn.accent { border-color:var(--accent); color:var(--accent); }
+.ts-players { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+.ts-player { position:relative; min-height:66px; border-radius:14px; border:1.5px solid var(--bg-hover); background:var(--bg-surface);
+             color:var(--text-primary); font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center;
+             justify-content:center; gap:1px; padding:0 4px; opacity:0.55; user-select:none; -webkit-user-select:none;
+             -webkit-touch-callout:none; touch-action:manipulation; }
+.ts-player.live { opacity:1; background:var(--bg-elevated); border-color:var(--text-muted); }
+.ts-player.hot { opacity:1; background:var(--accent-dim); border-color:var(--accent); }
+.ts-player.self { opacity:0.3; }
+.ts-player b { font-size:20px; font-weight:900; }
+.ts-player span { font-size:12px; font-weight:600; color:var(--text-secondary); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ts-player i { font-style:normal; font-family:ui-monospace, Menlo, monospace; font-size:9px; font-weight:700; color:var(--accent); letter-spacing:0.08em; }
+.ts-star { position:absolute; top:4px; right:7px; color:var(--accent); font-size:12px; }
+.ts-last { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 5px 0 12px; border-radius:12px;
+           background:var(--bg-surface); border:1px solid var(--bg-hover); }
+.ts-last .t { flex:1; min-width:0; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ts-btn { min-height:44px; border-radius:12px; border:1px solid var(--bg-hover); background:var(--bg-surface); color:var(--text-primary);
+          font:inherit; font-size:13px; font-weight:700; cursor:pointer; flex:1; }
+.ts-undo { height:34px; padding:0 12px; border-radius:9px; border:1px solid var(--bg-hover); background:var(--bg-elevated);
+           color:var(--text-primary); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.ts-grid { width:100%; border-collapse:separate; border-spacing:3px; font-variant-numeric:tabular-nums; }
+.ts-grid th { font-family:ui-monospace, Menlo, monospace; font-size:10px; font-weight:700; color:var(--text-primary); text-align:center; }
+.ts-grid th.win { color:var(--ts-win-tx); } .ts-grid th.lose { color:var(--ts-lose-tx); }
+.ts-grid td { height:34px; text-align:center; border-radius:7px; background:var(--bg-surface); font-size:15px; font-weight:800; }
+.ts-grid td.win { background:var(--ts-win-bg); } .ts-grid td.lose { background:var(--ts-lose-bg); }
+.ts-grid td.zero { color:var(--text-muted); }
+.ts-grid td.who { background:transparent; text-align:left; font-size:13px; font-weight:900; white-space:nowrap; }
+.ts-grid td.who span { font-size:11px; font-weight:600; color:var(--text-secondary); margin-left:4px; }
+.ts-sheet { position:fixed; inset:0; z-index:300; background:rgba(5,6,8,0.6); display:flex; align-items:flex-end; justify-content:center; }
+.ts-sheet-card { width:100%; max-width:560px; max-height:88vh; overflow-y:auto; background:var(--bg-surface); border-radius:20px 20px 0 0;
+                 padding:10px 16px calc(18px + var(--safe-bottom)); display:flex; flex-direction:column; gap:14px; }
+.ts-grab { align-self:center; width:36px; height:4px; border-radius:2px; background:var(--bg-hover); }
+.ts-sum { padding:12px; border-radius:12px; background:var(--bg-deep); border:1px solid var(--bg-hover); display:flex; flex-direction:column; gap:4px; }
+.ts-switch { width:52px; height:32px; border-radius:16px; border:0; padding:3px; background:var(--bg-hover); display:flex; cursor:pointer; }
+.ts-switch.on { background:var(--accent); justify-content:flex-end; }
+.ts-switch::after { content:''; width:26px; height:26px; border-radius:50%; background:var(--text-secondary); }
+.ts-switch.on::after { background:#1A1004; }
+.ts-lock { height:50px; border-radius:14px; border:1.5px solid var(--accent); background:var(--accent); color:#1A1004;
+           font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+.ts-lock.off { background:transparent; color:var(--accent); }
+.ts-chip { height:40px; border-radius:10px; border:1.5px solid var(--bg-hover); background:transparent; color:var(--text-secondary);
+           font:inherit; font-size:13px; font-weight:800; cursor:pointer; flex:1; }
+.ts-chip.on { background:var(--accent-dim); border-color:var(--accent); color:var(--accent); }
+.ts-chip.p { background:var(--bg-elevated); color:var(--text-primary); font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ts-chip.p.on { background:var(--accent-dim); }
+.ts-link { background:none; border:0; color:var(--text-secondary); font:inherit; font-size:12px; text-decoration:underline; cursor:pointer; padding:6px; }
 </style>
 </head>
 <body>
@@ -751,6 +832,8 @@ let currentSport = null;
 // meta.sport is ignored — see the meta listener.
 let sportSeenFromState = false;
 let currentState = null;
+/** Parallel to undoStack: the Team stats intent each snapshot carries (or null). */
+const intentStack = [];
 let lastSeq = 0;
 let uid = null;
 let stateListener = null;
@@ -1071,11 +1154,13 @@ window.answerSetPrompt = (confirm) => {
     if (card) card.innerHTML = '<div class="modal-title">Sending to the camera…</div>';
 };
 
-function updateAndSend(mutator) {
+function updateAndSend(mutator, intent) {
     if (!currentState) return;
     const prev = clone(currentState);
     undoStack.push(prev);
-    if (undoStack.length > 20) undoStack.shift();
+    // Team stats: what the camera must also take back if this is undone.
+    intentStack.push(intent || null);
+    if (undoStack.length > 20) { undoStack.shift(); intentStack.shift(); }
     showUndoBtn();
     const updated = clone(currentState);
     mutator(updated);
@@ -1094,6 +1179,7 @@ function showUndoBtn() {
 window.performUndo = function() {
     if (undoStack.length === 0) return;
     currentState = undoStack.pop();
+    tsUndoIntent(intentStack.pop());
     sendCommand(currentState);
     renderScoring();
     vibrate(80);
@@ -2053,6 +2139,7 @@ const VB_STATS = [
 const vbActivePlayer = { home: null, away: null };
 
 function renderVolleyball() {
+    if (tsActive()) { renderTeamStatsWeb(); return; }
     const s = currentState;
     const servingHome = s.serving === 'HOME';
     const setInfo = `Set ${s.currentSet} | Bo${s.matchFormat}`;
@@ -2095,7 +2182,8 @@ function renderVolleyball() {
         </div>
         ${buildVbStatSection('home', s, hc)}
         ${buildVbStatSection('away', s, ac)}
-        ${setsHtml}`;
+        ${setsHtml}
+        ${tsRoster(tsSide()).length ? '<div style="text-align:center"><button class="ts-link" onclick="tsSetWeb(true)">Team stats view</button></div>' : ''}`;
 }
 
 // Build the per-side stat block: title with team-color dot, roster
@@ -2190,6 +2278,371 @@ function splitRosterEntry(display) {
 function escAttr(s) {
     return String(s).replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;');
 }
+
+
+// ══════════════════════════════════════════════════════════════════════
+// Team stats (volleyball) — docs/GAME_REVIEW_SPEC.md, Eric 2026-11-30.
+// The same screen as the apps' scoring phone: our team only, the stat first
+// (it scores and the camera marks its clip at that moment), then who. Each
+// stat asks again; hold a player to lock them in or switch their clips;
+// starters before the first serve; Clips for…; a full stats view.
+// Wire, as the apps send it: FULL_STATE_SYNC carries the numbers;
+// VOLLEYBALL_STAT (with playId) the event; PLAY_EDIT the player picked after
+// it; CLIP_PLAYERS and COURT_SET the clip choice and the starters.
+// ══════════════════════════════════════════════════════════════════════
+const TS_STATS = [
+    { key: 'kills', label: 'Kill', kind: 'win' }, { key: 'aces', label: 'Ace', kind: 'win' },
+    { key: 'blocks', label: 'Block', kind: 'win' }, { key: 'digs', label: 'Dig', kind: 'none' },
+    { key: 'assists', label: 'Assist', kind: 'none' }, { key: 'errors', label: 'Error', kind: 'lose' },
+    { key: 'missedServes', label: 'Serve error', kind: 'lose' },
+];
+const TS_SHORT = ['KILL', 'ACE', 'BLK', 'DIG', 'AST', 'ERR', 'SRV E'];
+const TS_ONE = ['kill', 'ace', 'block', 'dig', 'assist', 'error', 'serve error'];
+const TS_MANY = ['kills', 'aces', 'blocks', 'digs', 'assists', 'errors', 'serve errors'];
+const ts = { pendingPlayId: null, pendingStat: null, assistFor: null, lockFor: null, grid: false,
+             starters: new Set(), plays: [], players: [], holdTimer: null, holdFired: false, heldAt: 0,
+             clipsSentFor: null };
+
+function tsUuid() {
+    try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+}
+function tsWebWanted() { try { return localStorage.getItem('ts_web_off') !== '1'; } catch (e) { return true; } }
+window.tsSetWeb = (on) => { try { localStorage.setItem('ts_web_off', on ? '0' : '1'); } catch (e) {} renderScoring(); };
+
+function tsRoster(side) {
+    const r = (currentState && (side === 'home' ? currentState.homeRoster : currentState.awayRoster)) || {};
+    return Object.keys(r).map(id => {
+        const { num, name } = splitRosterEntry(r[id] || '');
+        return { id, num, first: String(name || '').trim().split(' ')[0] || String(name || '') };
+    }).sort((a, b) => ((parseInt(a.num, 10) || 999) - (parseInt(b.num, 10) || 999)) || a.first.localeCompare(b.first));
+}
+/** Our team: the side with a roster (home when both have one). */
+function tsSide() { return tsRoster('home').length === 0 && tsRoster('away').length > 0 ? 'away' : 'home'; }
+function tsActive() { return currentSport === 'VOLLEYBALL' && !!currentState && tsWebWanted() && tsRoster(tsSide()).length > 0; }
+/** Before the first serve: the player buttons pick the starters. */
+function tsPicking() {
+    const s = currentState, st = s.startingScore || 0;
+    return (s.currentSet || 1) === 1 && !s.homeSets && !s.awaySets &&
+        (s.homeScore || 0) <= st && (s.awayScore || 0) <= st && ts.plays.length === 0;
+}
+function tsOther(side) { return side === 'home' ? 'away' : 'home'; }
+function tsClearAsk() { ts.pendingPlayId = null; ts.pendingStat = null; ts.assistFor = null; }
+
+// Clip choice: kept here per session and side, sent to the camera (it decides
+// which taps get clips).
+function tsClipKey() { return 'ts_clips_' + (currentCode || '') + '_' + tsSide(); }
+function tsClip() {
+    try { const v = JSON.parse(localStorage.getItem(tsClipKey()) || 'null'); if (v && v.mode) return { mode: v.mode, ids: v.ids || [] }; } catch (e) {}
+    return { mode: 'all', ids: [] };
+}
+function tsSendClips(c) {
+    pushCommand({ type: 'CLIP_PLAYERS', side: tsSide(), mode: c.mode, ids: c.mode === 'some' ? c.ids : [], sentAt: Date.now() });
+}
+function tsSetClip(mode, ids) {
+    const c = { mode, ids: mode === 'some' ? ids : [] };
+    try { localStorage.setItem(tsClipKey(), JSON.stringify(c)); } catch (e) {}
+    tsSendClips(c);
+}
+function tsGetsClips(id) { const c = tsClip(); return c.mode === 'all' || (c.mode === 'some' && c.ids.includes(id)); }
+
+/** A player's whole game so far, in TS_STATS order (archived sets + this one). */
+function tsCounts(side, id) {
+    const s = currentState;
+    const sets = (side === 'home' ? (s.homePlayerStatsBySet || []) : (s.awayPlayerStatsBySet || []))
+        .concat([side === 'home' ? (s.homePlayerStats || {}) : (s.awayPlayerStats || {})]);
+    return TS_STATS.map(st => sets.reduce((n, m) => n + (((m || {})[id] || {})[st.key] || 0), 0));
+}
+
+function tsBump(x, side, stat, pid, d) {
+    const teamKey = side === 'home' ? 'homeStats' : 'awayStats';
+    const playerKey = side === 'home' ? 'homePlayerStats' : 'awayPlayerStats';
+    const team = Object.assign({}, x[teamKey] || {});
+    team[stat] = Math.max(0, (team[stat] || 0) + d); x[teamKey] = team;
+    if (pid) {
+        const pm = Object.assign({}, x[playerKey] || {});
+        const cur = Object.assign({}, pm[pid] || {});
+        cur[stat] = Math.max(0, (cur[stat] || 0) + d); pm[pid] = cur; x[playerKey] = pm;
+    }
+}
+function tsPlayerOnly(x, side, stat, pid) {
+    const playerKey = side === 'home' ? 'homePlayerStats' : 'awayPlayerStats';
+    const pm = Object.assign({}, x[playerKey] || {});
+    const cur = Object.assign({}, pm[pid] || {});
+    cur[stat] = (cur[stat] || 0) + 1; pm[pid] = cur; x[playerKey] = pm;
+}
+
+/** Record a stat now: numbers + its point (as the apps do), then the event. */
+function tsRecord(side, stat, pid) {
+    const kind = (TS_STATS.find(t => t.key === stat) || {}).kind;
+    const pointSide = kind === 'win' ? side : (kind === 'lose' ? tsOther(side) : null);
+    const playId = tsUuid();
+    updateAndSend(x => {
+        if (x.matchComplete) return;
+        tsBump(x, side, stat, pid, 1);
+        const stack = Array.isArray(x.statUndoStack) ? x.statUndoStack.slice() : [];
+        const a = { side, stat }; if (pid) a.playerId = pid; stack.push(a); x.statUndoStack = stack;
+        if (pointSide) {
+            if (pointSide === 'home') x.homeScore = (x.homeScore || 0) + 1; else x.awayScore = (x.awayScore || 0) + 1;
+            x.serving = pointSide.toUpperCase();
+        }
+    }, { kind: 'stat', playId, side, stat });
+    const cmd = { type: 'VOLLEYBALL_STAT', side, statName: stat, delta: 1, playId, sentAt: Date.now() };
+    if (pid) cmd.playerId = pid;
+    pushCommand(cmd);
+    const s = currentState;
+    ts.plays.push({ id: playId, side, stat, pid: pid || null, score: `${s.homeScore || 0}–${s.awayScore || 0}`, parent: null });
+    return playId;
+}
+
+window.tsStat = (stat) => {
+    if (!currentState || currentState.matchComplete) return;
+    const side = tsSide();
+    if (ts.lockFor) { tsRecord(side, stat, ts.lockFor); tsClearAsk(); renderScoring(); return; }
+    // To the team now (the camera marks the clip at this moment), then "who".
+    ts.pendingPlayId = tsRecord(side, stat, null);
+    ts.pendingStat = stat;
+    ts.assistFor = null;
+    renderScoring();
+};
+
+window.tsPoint = (us) => {
+    const side = tsSide();
+    tsClearAsk();
+    vbScore(us ? side : tsOther(side));
+};
+
+window.tsTapPlayer = (i) => {
+    if (Date.now() - ts.heldAt < 500) return;   // that press opened the player's sheet
+    const p = ts.players[i]; if (!p || !currentState) return;
+    const side = tsSide();
+    if (ts.lockFor) return;
+    if (tsPicking() && !ts.pendingPlayId) {
+        if (ts.starters.has(p.id)) ts.starters.delete(p.id); else ts.starters.add(p.id);
+        pushCommand({ type: 'COURT_SET', side, ids: Array.from(ts.starters), sentAt: Date.now() });
+        vibrate(); renderScoring(); return;
+    }
+    if (ts.assistFor) {
+        if (p.id !== ts.assistFor) {
+            const kill = ts.plays.length ? ts.plays[ts.plays.length - 1] : null;
+            tsRecord(side, 'assists', p.id);
+            if (kill && kill.stat === 'kills') ts.plays[ts.plays.length - 1].parent = kill.id;
+        }
+        ts.assistFor = null; renderScoring(); return;
+    }
+    if (ts.pendingPlayId) {
+        const playId = ts.pendingPlayId, stat = ts.pendingStat;
+        ts.pendingPlayId = null; ts.pendingStat = null;
+        updateAndSend(x => {
+            tsPlayerOnly(x, side, stat, p.id);
+            const stack = Array.isArray(x.statUndoStack) ? x.statUndoStack.slice() : [];
+            for (let k = stack.length - 1; k >= 0; k--) {
+                if (stack[k].side === side && stack[k].stat === stat && !stack[k].playerId) { stack[k] = Object.assign({}, stack[k], { playerId: p.id }); break; }
+            }
+            x.statUndoStack = stack;
+        }, { kind: 'credit', playId, side, stat });
+        pushCommand({ type: 'PLAY_EDIT', playId, field: 'player', playerId: p.id, sentAt: Date.now() });
+        const pl = ts.plays.find(e => e.id === playId); if (pl) pl.pid = p.id;
+        if (stat === 'kills') ts.assistFor = p.id;
+        renderScoring();
+    }
+};
+
+/** Undo took a Team stats action back: the camera takes back its side too. */
+function tsUndoIntent(it) {
+    if (!it) return;
+    const pl = ts.plays.find(e => e.id === it.playId);
+    if (it.kind === 'stat') {
+        const cmd = { type: 'VOLLEYBALL_STAT', side: it.side, statName: it.stat, delta: -1, sentAt: Date.now() };
+        if (pl && pl.pid) cmd.playerId = pl.pid;
+        pushCommand(cmd);
+        ts.plays = ts.plays.filter(e => e.id !== it.playId);
+        if (ts.pendingPlayId === it.playId) tsClearAsk();
+    } else if (it.kind === 'credit') {
+        pushCommand({ type: 'PLAY_EDIT', playId: it.playId, field: 'player', sentAt: Date.now() });
+        if (pl) pl.pid = null;
+        ts.assistFor = null;
+    }
+}
+
+window.tsLater = () => { ts.pendingPlayId = null; ts.pendingStat = null; renderScoring(); };
+window.tsNoAssist = () => { ts.assistFor = null; renderScoring(); };
+window.tsUnlock = () => { ts.lockFor = null; renderScoring(); };
+window.tsView = (grid) => { ts.grid = grid; renderScoring(); };
+
+// Hold a player (or right-click): their sheet.
+window.tsDown = (i) => {
+    clearTimeout(ts.holdTimer); ts.holdFired = false;
+    ts.holdTimer = setTimeout(() => { ts.holdFired = true; ts.heldAt = Date.now(); vibrate(30); tsOpenSheet(i); }, 450);
+};
+window.tsUp = () => { clearTimeout(ts.holdTimer); if (ts.holdFired) { ts.heldAt = Date.now(); ts.holdFired = false; } };
+window.tsMenu = (ev, i) => { ev.preventDefault(); clearTimeout(ts.holdTimer); ts.heldAt = Date.now(); tsOpenSheet(i); };
+
+function tsLastLine() {
+    const last = ts.plays[ts.plays.length - 1]; if (!last) return '';
+    const kill = last.stat === 'assists' && last.parent ? ts.plays.find(e => e.id === last.parent) : null;
+    const e = kill || last;
+    const label = (TS_STATS.find(t => t.key === e.stat) || {}).label || e.stat;
+    const who = (pid) => { const p = ts.players.find(x => x.id === pid); return p ? [p.num ? '#' + p.num : '', p.first].filter(Boolean).join(' ') : ''; };
+    const parts = [label, e.pid ? who(e.pid) : (e.id === ts.pendingPlayId ? 'who?' : 'no player yet')];
+    if (kill && last.pid) { const p = ts.players.find(x => x.id === last.pid); parts.push('assist ' + (p && p.num ? '#' + p.num : who(last.pid))); }
+    parts.push(last.score);
+    return parts.filter(Boolean).join(' · ');
+}
+
+function renderTeamStatsWeb() {
+    const s = currentState;
+    const side = tsSide(), home = side === 'home';
+    const servingHome = s.serving === 'HOME';
+    renderTeamScoreDisplay(s, 'SET', `${s.homeSets || 0}-${s.awaySets || 0}`,
+        servingHome ? '\u{1F3D0} Serving' : '', !servingHome ? '\u{1F3D0} Serving' : '');
+    ts.players = tsRoster(side);
+    if (ts.lockFor && !ts.players.some(p => p.id === ts.lockFor)) ts.lockFor = null;
+    const picking = tsPicking();
+    // A new game: the camera starts with its own clip defaults, so tell it ours once.
+    if (picking && ts.clipsSentFor !== currentCode) { ts.clipsSentFor = currentCode; tsSendClips(tsClip()); }
+    const us = home ? (s.homeName || 'HOME') : (s.awayName || 'AWAY');
+    const them = home ? (s.awayName || 'AWAY') : (s.homeName || 'HOME');
+    const usColor = (home ? s.homeColor : s.awayColor) || '#1565C0';
+    const themColor = (home ? s.awayColor : s.homeColor) || '#C62828';
+
+    let body = '';
+    if (ts.grid) {
+        const all = ts.players.map(p => tsCounts(side, p.id));
+        const totals = TS_STATS.map((_, i) => all.reduce((n, c) => n + c[i], 0));
+        body = `<div style="overflow-x:auto"><table class="ts-grid"><tr><th style="text-align:left">PLAYER</th>${
+            TS_SHORT.map((h, i) => `<th class="${TS_STATS[i].kind}">${h}</th>`).join('')}</tr>${
+            ts.players.map((p, r) => `<tr><td class="who">${p.num ? '#' + esc(p.num) : ''}<span>${esc(p.first)}</span></td>${
+                all[r].map((n, i) => `<td class="${TS_STATS[i].kind}${n === 0 ? ' zero' : ''}">${n}</td>`).join('')}</tr>`).join('')
+            }<tr><td class="who">TEAM</td>${totals.map((n, i) => `<td class="${TS_STATS[i].kind}">${n}</td>`).join('')}</tr></table></div>
+            <div class="ts-note" style="white-space:normal">Whole game so far. To fix a stat, use Undo now or the review after the game.</div>`;
+    } else {
+        const statBtn = (i, wide) => {
+            const t = TS_STATS[i];
+            const sub = t.kind === 'win' ? '+1 ' + us : (t.kind === 'lose' ? '+1 ' + them : 'no point');
+            return `<button class="ts-stat ${t.kind}${wide ? ' wide' : ''}${ts.pendingStat === t.key ? ' picked' : ''}"
+                onclick="tsStat('${t.key}')" aria-label="${esc(t.label)}, ${esc(sub)}"><b>${t.label}</b><span>${esc(sub)}</span></button>`;
+        };
+        const pendingLabel = (TS_STATS.find(t => t.key === ts.pendingStat) || {}).label;
+        const name = (id) => (ts.players.find(p => p.id === id) || {}).first || '';
+        const pick = picking && !ts.pendingPlayId;
+        let title, hot = true, side2 = '';
+        if (ts.lockFor) { title = 'LOCKED · EVERY STAT GOES TO ' + name(ts.lockFor).toUpperCase(); side2 = `<button class="ts-hbtn accent" onclick="tsUnlock()">Unlock</button>`; }
+        else if (pick) { title = `STARTERS · ${ts.players.filter(p => ts.starters.has(p.id)).length} PICKED`; side2 = `<span class="ts-note">Optional · on the video until the first point</span>`; }
+        else if (pendingLabel) { title = `2 · WHO GOT THE ${pendingLabel.toUpperCase()}?`; side2 = `<span class="ts-note">Clip marked</span><button class="ts-hbtn" onclick="tsLater()">Later</button>`; }
+        else if (ts.assistFor) { title = `ASSIST ON ${name(ts.assistFor).toUpperCase()}’S KILL?`; side2 = `<button class="ts-hbtn" onclick="tsNoAssist()">No assist</button>`; }
+        else { title = '2 · WHO'; hot = false; side2 = `<span class="ts-note"><span style="color:var(--accent)">★</span> gets clips · hold a player for more</span>`; }
+        const asking = !!ts.pendingPlayId || !!ts.assistFor;
+        const players = ts.players.map((p, i) => {
+            const locked = ts.lockFor === p.id, self = ts.assistFor === p.id;
+            const starter = pick && ts.starters.has(p.id);
+            const live = ts.lockFor ? locked : (pick ? true : asking && !self);
+            const cls = (locked || starter) ? 'hot' : (self ? 'self' : (live ? 'live' : ''));
+            const tag = locked ? 'LOCKED' : (starter ? 'STARTER' : '');
+            const clips = tsGetsClips(p.id);
+            return `<button class="ts-player ${cls}" onclick="tsTapPlayer(${i})" onpointerdown="tsDown(${i})" onpointerup="tsUp()"
+                onpointerleave="tsUp()" oncontextmenu="tsMenu(event,${i})"
+                aria-label="#${esc(p.num)} ${esc(p.first)}${clips ? ', gets clips' : ''}${locked ? ', locked in' : ''}">
+                ${clips ? '<span class="ts-star">★</span>' : ''}<b>${p.num ? '#' + esc(p.num) : esc(p.first.slice(0, 3))}</b>
+                <span>${esc(p.first)}</span>${tag ? `<i>${tag}</i>` : ''}</button>`;
+        }).join('');
+        body = `
+            <div class="ts-row">
+                <button class="ts-plus" style="border-color:${usColor};background:color-mix(in srgb, ${usColor} 18%, transparent)" onclick="tsPoint(true)">+1 ${esc(us)}<small>no stat</small></button>
+                <button class="ts-plus" style="border-color:${themColor};background:color-mix(in srgb, ${themColor} 18%, transparent)" onclick="tsPoint(false)">+1 ${esc(them)}<small>their kill, ace or block</small></button>
+            </div>
+            <div class="ts-label">1 · WHAT HAPPENED</div>
+            <div class="ts-stats">${statBtn(0)}${statBtn(1)}${statBtn(2)}${statBtn(3, true)}${statBtn(4, true)}${statBtn(5, true)}${statBtn(6, true)}</div>
+            <div class="ts-head"><span class="ts-label${hot ? ' hot' : ''}">${esc(title)}</span>${side2}</div>
+            <div class="ts-players">${players}</div>`;
+    }
+    const line = tsLastLine();
+    $('scoringPanel').innerHTML = `
+        <div class="ts-wrap">
+            <div class="ts-row"><div class="ts-seg" role="tablist">
+                <button class="${ts.grid ? '' : 'on'}" onclick="tsView(false)">Tap stats</button>
+                <button class="${ts.grid ? 'on' : ''}" onclick="tsView(true)">Full stats</button></div></div>
+            ${body}
+            <div class="ts-last"><span class="ts-label">LAST</span><span class="t" style="${line ? '' : 'color:var(--text-secondary)'}">${esc(line || 'No plays yet')}</span>
+                <button class="ts-undo" onclick="performUndo()">Undo</button></div>
+            <div class="ts-row"><button class="ts-btn" onclick="tsOpenClips()"><span style="color:var(--accent)">★</span> Clips for…</button></div>
+            <div style="text-align:center"><button class="ts-link" onclick="tsSetWeb(false)">Classic view</button></div>
+        </div>`;
+}
+
+function tsCloseSheet() { const el = document.getElementById('tsSheet'); if (el) el.remove(); }
+window.tsCloseSheet = tsCloseSheet;
+function tsShowSheet(html) {
+    tsCloseSheet();
+    const el = document.createElement('div');
+    el.id = 'tsSheet'; el.className = 'ts-sheet';
+    el.innerHTML = `<div class="ts-sheet-card" onclick="event.stopPropagation()"><div class="ts-grab"></div>${html}</div>`;
+    el.addEventListener('click', tsCloseSheet);
+    document.body.appendChild(el);
+}
+
+window.tsOpenSheet = (i) => {
+    const p = ts.players[i]; if (!p) return;
+    const side = tsSide(), c = tsCounts(side, p.id);
+    const statLine = c.map((n, k) => n > 0 ? `${n} ${n === 1 ? TS_ONE[k] : TS_MANY[k]}` : null).filter(Boolean).join(' · ') || 'No stats yet';
+    const on = tsGetsClips(p.id), locked = ts.lockFor === p.id;
+    tsShowSheet(`
+        <div class="ts-row" style="gap:10px">${p.num ? `<b style="font-size:28px;font-weight:900">#${esc(p.num)}</b>` : ''}
+            <b style="flex:1;font-size:20px;font-weight:800">${esc(p.first)}</b>
+            <button class="ts-hbtn" style="border:0;font-size:18px;height:44px" onclick="tsCloseSheet()" aria-label="Close">✕</button></div>
+        <div class="ts-sum"><span class="ts-label">THIS GAME</span>
+            <b style="font-size:15px;font-weight:800">${esc(statLine)}</b>
+            <span class="ts-note" style="white-space:normal"><span style="color:var(--accent)">★</span> ${on ? 'Gets highlight clips' : 'Highlight clips are off'}</span></div>
+        <div class="ts-row" style="gap:12px"><div style="flex:1"><b style="font-size:15px">Highlight clips</b><div class="ts-note">Stats count either way</div></div>
+            <button class="ts-switch${on ? ' on' : ''}" onclick="tsToggleClip(${i})" aria-pressed="${on}" aria-label="Highlight clips for ${esc(p.first)}"></button></div>
+        <button class="ts-lock${locked ? ' off' : ''}" onclick="tsLockToggle(${i})">${locked ? 'Unlock ' : 'Lock in '}${esc(p.first)}</button>
+        <div class="ts-note" style="white-space:normal;text-align:center">${locked ? 'Each stat will ask who got it again.'
+            : 'Every stat goes straight to ' + esc(p.first) + ' until you unlock. Good for following one player.'}</div>`);
+};
+window.tsToggleClip = (i) => {
+    const p = ts.players[i]; if (!p) return;
+    const all = ts.players.map(x => x.id), c = tsClip();
+    const cur = c.mode === 'all' ? new Set(all) : new Set(c.mode === 'none' ? [] : c.ids);
+    if (cur.has(p.id)) cur.delete(p.id); else cur.add(p.id);
+    // Never "none" from a switch: plays waiting for a player still get team clips.
+    if (all.every(id => cur.has(id))) tsSetClip('all', []); else tsSetClip('some', Array.from(cur));
+    tsOpenSheet(i); renderScoring();
+};
+window.tsLockToggle = (i) => {
+    const p = ts.players[i]; if (!p) return;
+    ts.lockFor = ts.lockFor === p.id ? null : p.id;
+    tsClearAsk(); tsCloseSheet(); renderScoring();
+};
+
+window.tsOpenClips = () => {
+    const c = tsClip();
+    const n = c.ids.length;
+    const chips = c.mode === 'some' ? `<div class="ts-players">${ts.players.map((p, i) =>
+        `<button class="ts-chip p${c.ids.includes(p.id) ? ' on' : ''}" onclick="tsClipPick(${i})">${p.num ? '#' + esc(p.num) + ' ' : ''}${esc(p.first)}</button>`).join('')}</div>` : '';
+    tsShowSheet(`
+        <div><b style="font-size:18px;font-weight:900">Highlights for…</b>
+            <div class="ts-note" style="white-space:normal;font-size:13px">Who gets highlight clips this game. Stats are recorded for everyone. Same choice as in game setup.</div></div>
+        <div class="ts-row">${[['all', 'All players'], ['none', 'No one'], ['some', 'Pick players']].map(([m, l]) =>
+            `<button class="ts-chip${c.mode === m ? ' on' : ''}" onclick="tsClipMode('${m}')">${l}</button>`).join('')}</div>
+        ${chips}
+        <div class="ts-note" style="white-space:normal">${c.mode === 'all' ? 'Every player’s plays get a clip.'
+            : c.mode === 'none' ? 'Stats only. No clips for this team.'
+            : n === 0 ? 'Tap the players who get clips. Everyone’s stats still count.'
+            : `${n} player${n === 1 ? '' : 's'} get clips. Everyone’s stats still count.`}</div>
+        <button class="ts-lock" onclick="tsCloseSheet()">Done</button>`);
+};
+window.tsClipMode = (m) => {
+    const c = tsClip();
+    tsSetClip(m, m === 'some' ? (c.mode === 'all' ? ts.players.map(p => p.id) : c.ids) : []);
+    tsOpenClips(); renderScoring();
+};
+window.tsClipPick = (i) => {
+    const p = ts.players[i]; if (!p) return;
+    const c = tsClip();
+    const ids = c.ids.includes(p.id) ? c.ids.filter(x => x !== p.id) : c.ids.concat([p.id]);
+    tsSetClip('some', ids);
+    tsOpenClips(); renderScoring();
+};
 
 window.vbScore = (team) => updateAndSend(s => {
     if (s.matchComplete) return;
