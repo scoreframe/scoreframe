@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://scoreframe.app/how/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="How scoring, player stats and highlights work in ScoreFrame, sport by sport.">
+<title>How ScoreFrame Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #F5F5F2; --card: #FFFFFF; --ink: #1C1B1F; --mu: #5A565F; --ln: #E2DFDA;
+  --orange: #FF9640; --link: #A64F0A; --link-h: #7A3906;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: Archivo, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--link); } a:hover { color: var(--link-h); }
+a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+h1, h2 { margin: 0; text-wrap: balance; }
+.s-wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; width: 100%; }
+.s-top { border-bottom: 1px solid var(--ln); }
+.s-nav { display: flex; align-items: center; gap: 12px 28px; padding-block: 14px; }
+.s-mark { font-weight: 900; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.s-mark b { color: #E07A1F; } .s-mark span { font: 700 11px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; color: var(--link); margin-left: 6px; }
+.s-eb { font: 700 12px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--link); }
+.hero { padding-block: 56px 28px; display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+.hero h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+.hero p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--mu); }
+/* One card per sport guide; add basketball and baseball here when their pages exist. */
+.sports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; padding-bottom: 64px; }
+.sport { background: var(--card); border: 1px solid var(--ln); border-radius: 18px; overflow: hidden; color: var(--ink); text-decoration: none; display: flex; flex-direction: column; }
+.sport:hover { border-color: var(--orange); color: var(--ink); }
+.sport img { display: block; width: 100%; height: auto; aspect-ratio: 1688 / 780; object-fit: cover; background: #1B1D23; }
+.sport div { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+.sport h2 { font-size: 22px; font-weight: 900; }
+.sport p { margin: 0; color: var(--mu); line-height: 1.5; }
+.foot { display: flex; flex-wrap: wrap; gap: 10px 24px; padding-block: 0 40px; font-size: 14px; color: var(--mu); } .foot a { color: var(--mu); }
+</style>
+</head>
+<body>
+<header class="s-top"><div class="s-wrap s-nav"><a class="s-mark" href="/">Score<b>Frame</b> <span>HOW IT WORKS</span></a></div></header>
+<main>
+  <section class="s-wrap hero">
+    <div class="s-eb">How it works</div>
+    <h1>Scoring, stats and highlights, sport by sport</h1>
+    <p>What each screen does during the game, how highlights come from the stats, the review after the game, and what families see.</p>
+  </section>
+  <section class="s-wrap sports" aria-label="Sports">
+    <a class="sport" href="volleyball.html">
+      <img src="img/vb/cam_stats_who.jpg" width="1688" height="780" alt="Volleyball stat and player buttons beside the camera picture">
+      <div><div class="s-eb">Volleyball</div><h2>Keeping score and stats</h2><p>Tap what happened, then who. Player stats, highlights for every player, and one review after the game.</p></div>
+    </a>
+  </section>
+  <footer class="s-wrap foot"><a href="/">ScoreFrame app</a><a href="/club.html">For clubs</a><a href="/support.html">Support</a></footer>
+</main>
+</body>
+</html>

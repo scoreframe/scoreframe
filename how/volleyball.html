@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://scoreframe.app/how/volleyball.html">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="How volleyball scoring and player stats work in ScoreFrame: the ways to keep score, tapping what happened then who, highlights made from the stats, the review after the game, and what families see.">
+<title>Volleyball Scoring and Stats · ScoreFrame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+/* The club page's look (club.html): light, Archivo, orange. One page per sport:
+   how/volleyball.html first; basketball and baseball follow the same pattern. */
+:root {
+  color-scheme: light;
+  --paper: #F5F5F2; --card: #FFFFFF; --ink: #1C1B1F; --mu: #5A565F; --ln: #E2DFDA; --ln2: #EFECE7;
+  --deep: #111215; --deep2: #1B1C21; --deep-tx: #F1EEE9; --deep-mu: #A9ADB6;
+  --orange: #FF9640; --on-orange: #1A1004; --link: #A64F0A; --link-h: #7A3906;
+  --win: #146B3D; --win-bg: #E3F5EA; --lose: #B3121D; --lose-bg: #FFE3E3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink);
+  font-family: Archivo, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--link); } a:hover { color: var(--link-h); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+p { margin: 0; }
+img { max-width: 100%; height: auto; display: block; }
+
+.s-wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; width: 100%; }
+.s-top { border-bottom: 1px solid var(--ln); background: var(--paper); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.s-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding-block: 14px; }
+.s-mark { font-weight: 900; font-size: 22px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.s-mark b { color: #E07A1F; } .s-mark span { font: 700 11px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; color: var(--link); margin-left: 6px; }
+.s-nav nav { display: flex; flex-wrap: wrap; gap: 4px 22px; flex: 1 1 auto; font-weight: 700; font-size: 15px; }
+.s-nav nav a { color: var(--ink); text-decoration: none; } .s-nav nav a:hover { color: var(--link); }
+.s-btn { height: 42px; padding: 0 18px; border-radius: 12px; background: var(--orange); color: var(--on-orange); font-weight: 900; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.s-btn:hover { color: var(--on-orange); filter: brightness(.97); }
+.s-eb { font: 700 12px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--link); }
+@media (max-width: 760px) { .s-nav nav { order: 3; width: 100%; } }
+
+.hero { padding-block: 56px 24px; display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+.hero h1 { font-size: clamp(38px, 5.4vw, 60px); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+.lede { font-size: 19px; line-height: 1.5; color: var(--mu); max-width: 62ch; }
+
+.sec { padding-block: 44px; display: flex; flex-direction: column; gap: 24px; border-top: 1px solid var(--ln); }
+.head { display: flex; flex-direction: column; gap: 10px; max-width: 720px; }
+.sec h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.04; font-weight: 900; letter-spacing: -.015em; }
+.sec .lead { font-size: 17px; line-height: 1.55; color: var(--mu); max-width: 64ch; }
+.tag { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 4px 10px; border-radius: 99px; background: var(--orange); color: var(--on-orange); font: 700 11px "JetBrains Mono", monospace; letter-spacing: .1em; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--ln); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.card h3 { font-size: 19px; font-weight: 900; }
+.card p { color: var(--mu); line-height: 1.5; }
+.card .best { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ln2); font-size: 14px; color: var(--mu); }
+.card .best b { color: var(--ink); }
+
+.ph { border-radius: 26px; padding: 6px; background: #1B1D23; box-shadow: 0 1px 2px rgba(20,22,27,.1), 0 14px 32px rgba(20,22,27,.16); }
+.ph img { border-radius: 20px; width: 100%; }
+.ph.wide { border-radius: 22px; } .ph.wide img { border-radius: 16px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+figcaption { font-size: 15px; color: var(--mu); line-height: 1.5; }
+figcaption b { color: var(--ink); }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 28px; align-items: start; }
+.shots figure h3 { font-size: 18px; font-weight: 900; }
+.wide-fig { max-width: 860px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } .split .ph { max-width: 320px; } }
+.steps { display: flex; flex-direction: column; gap: 18px; }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
+.num { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.step h3 { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+.step p { color: var(--mu); line-height: 1.5; }
+.key { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 14px; color: var(--mu); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid; }
+.note { background: var(--card); border: 1px solid var(--ln); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; color: var(--mu); }
+.note b { color: var(--ink); }
+.mini { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 18px; align-items: center; }
+
+.opts { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--ln); border-radius: 16px; overflow: hidden; font-size: 16px; }
+.opts th { text-align: left; vertical-align: top; width: 150px; padding: 14px 16px; font: 700 12px "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--mu); border-bottom: 1px solid var(--ln2); }
+.opts td { vertical-align: top; padding: 14px 16px; line-height: 1.5; border-bottom: 1px solid var(--ln2); }
+.opts tr:last-child th, .opts tr:last-child td { border-bottom: 0; }
+@media (max-width: 560px) { .opts th { width: 96px; } }
+
+.who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.who ul { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; color: var(--mu); }
+.who li::marker { color: var(--link); }
+.privacy { background: var(--deep); color: var(--deep-tx); border-radius: 18px; padding: 24px; display: flex; gap: 16px; align-items: flex-start; }
+.privacy h3 { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+.privacy p { color: var(--deep-mu); line-height: 1.5; }
+.lock { width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px; background: #2A1C10; color: var(--orange); display: flex; align-items: center; justify-content: center; }
+
+.end { padding-block: 40px 56px; border-top: 1px solid var(--ln); display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+.end p { color: var(--mu); }
+.foot { display: flex; flex-wrap: wrap; gap: 10px 24px; padding-block: 0 40px; font-size: 14px; color: var(--mu); } .foot a { color: var(--mu); }
+</style>
+</head>
+<body>
+<header class="s-top"><div class="s-wrap s-nav">
+  <a class="s-mark" href="/">Score<b>Frame</b> <span>HOW IT WORKS</span></a>
+  <nav aria-label="Sections"><a href="#score">Keeping score</a><a href="#stats">Player stats</a><a href="#camera">One phone</a><a href="#review">After the game</a><a href="#families">Families</a></nav>
+  <a class="s-btn" href="scoreframe-volleyball-guide.pdf" download>Download the PDF</a>
+</div></header>
+
+<main>
+<section class="s-wrap hero">
+  <div class="s-eb">How it works · Volleyball</div>
+  <h1>Keeping score and stats</h1>
+  <p class="lede">How your teams keep score, track every player's stats and get each player's highlights from the same taps. Also: what families see, and what stays with coaches.</p>
+</section>
+
+<section id="score" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">Who keeps score</div>
+    <h2>Three ways to keep score</h2>
+    <p class="lead">Every game starts with one phone filming. The score can be kept on that phone, on a second phone, or in a browser. Whichever you use, the score goes onto the video as it happens.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>On the camera phone</h3><p>One person, one phone. The phone films from a tripod and the score buttons sit beside the picture. Tap a team to add a point; hold it to take one back.</p><div class="best"><b>Suits:</b> a parent or coach filming on their own.</div></div>
+    <div class="card"><h3>On a second phone</h3><p>Someone else keeps score and stats on their own phone while the camera phone films. They can also start, pause and stop the recording and save a highlight. The phones connect over Wi-Fi, Bluetooth or the internet.</p><div class="best"><b>Suits:</b> a coach or team manager on the bench.</div></div>
+    <div class="card"><h3>In a browser</h3><p>No app needed. The camera phone can ask the team's families "Can you keep score?", and the first parent to say yes keeps score from their phone's browser, with the same stat buttons.</p><div class="best"><b>Suits:</b> a parent in the stands.</div></div>
+  </div>
+  <figure class="wide-fig">
+    <div class="ph wide"><img src="img/vb/cam_big.jpg" width="1688" height="780" loading="lazy" alt="The camera phone in Big video view: the picture with the scoreboard on it, and a big button for each team"></div>
+    <figcaption><b>The camera phone in Big video view.</b> The picture with the scoreboard on it, and a big button for each team. The switch at the top right moves between Full screen, Big video and Stats.</figcaption>
+  </figure>
+  <div class="head" style="max-width:none">
+    <div class="s-eb">Set for each game</div>
+    <table class="opts">
+      <tr><th>SCORING</th><td><b>Simple scoring</b>: points, serve and sets.<br><b>Player stats</b>: who made each kill, ace, block, dig, assist and error. The rest of this page is about Player stats.</td></tr>
+      <tr><th>RECORDING</th><td><b>Full game</b>: the whole match is saved.<br><b>Highlights only</b>: the phone keeps the last few minutes and saves just the plays that are marked, so the phone doesn't fill up.</td></tr>
+      <tr><th>SCORE ONLY</th><td>Camera off. The scoreboard fills the screen, for keeping score without video.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="stats" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">During the game · Player stats</div>
+    <h2>Tap what happened, then who</h2>
+    <p class="lead">The stats screen is built for speed: two big taps per play, so whoever is keeping stats stays on the game and doesn't miss the next play.</p>
+  </div>
+  <div class="split">
+    <figure>
+      <div class="ph"><img src="img/vb/stats_who.jpg" width="780" height="1688" loading="lazy" alt="Kill has been tapped; the player buttons ask who got the kill"></div>
+      <figcaption><b>Kill is tapped.</b> The score is already 15–11 and the clip is marked; now it asks who.</figcaption>
+    </figure>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div><h3>Tap what happened</h3><p>The colour says what it does to the score. The score moves the moment it's tapped.</p>
+          <div class="key"><span><i class="sw" style="background:#E3F4EA;border-color:#2E9A5E"></i>Our point</span><span><i class="sw" style="background:#EEF0F3;border-color:#9AA0AC"></i>No point</span><span><i class="sw" style="background:#FBE4E1;border-color:#C9472F"></i>Their point</span></div></div></div>
+        <div class="step"><div class="num">2</div><div><h3>Tap who</h3><p>Every player has a button in the same place all game, in jersey-number order, so there's nothing to hunt for. Each stat asks again, so a stat never slips onto the last player by accident.</p></div></div>
+        <div class="step"><div class="num">3</div><div><h3>After a kill: who set it?</h3><p>Tap the setter for the assist, or No assist.</p></div></div>
+      </div>
+      <div class="note">
+        <p><b>Not sure who it was?</b> Tap Later. The play keeps its clip, and the player is picked in the review after the game.</p>
+        <p><b>+1</b> gives a team a point with no stat. <b>Undo</b> takes back the last tap, and holding a team's +1 takes back its last point.</p>
+        <p><b>End game</b> and the recording controls (Pause, Highlight, Stop) stay on the screen.</p>
+      </div>
+      <div class="mini">
+        <div class="ph"><img src="img/vb/stats_grid.jpg" width="780" height="1688" loading="lazy" alt="Full stats: the team's box score so far"></div>
+        <p class="lead" style="font-size:15px"><b style="color:var(--ink)">Full stats</b> shows the box score so far, one row per player, with the team's totals underneath. It's for looking: stats are fixed with Undo or in the review.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">During the game · Player stats</div>
+    <h2>Starters, one player, and who gets clips</h2>
+  </div>
+  <div class="shots">
+    <figure>
+      <div class="ph"><img src="img/vb/stats_start.jpg" width="780" height="1688" loading="lazy" alt="Before the first serve: starters picked"></div>
+      <h3>Before the first serve</h3>
+      <figcaption>Tap the starters (optional). They go on a starting lineup card at the start of the video, until the first point. The first stat or point ends the pick.</figcaption>
+    </figure>
+    <figure>
+      <div class="ph"><img src="img/vb/stats_sheet.jpg" width="780" height="1688" loading="lazy" alt="Holding a player opens their options"></div>
+      <h3>Hold a player</h3>
+      <figcaption>See their game so far and their clips, switch their highlight clips on or off, or <b>Lock them in</b>: every stat then goes straight to them with no "who" step. Made for a parent following their own player.</figcaption>
+    </figure>
+    <figure>
+      <div class="ph"><img src="img/vb/stats_clips.jpg" width="780" height="1688" loading="lazy" alt="Clips for: all players, no one, or picked players"></div>
+      <h3>Clips for…</h3>
+      <figcaption>Choose who gets highlight clips this game: all players, no one, or picked players. Stats are kept for everyone either way. A star on a player's button means they get clips.</figcaption>
+    </figure>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Right away</h3><p>Undo takes back the last tap: the stat, the point and the clip together.</p></div>
+    <div class="card"><h3>Not sure who?</h3><p>Tap Later. The play keeps its clip and waits for a player in the review.</p></div>
+    <div class="card"><h3>After the game</h3><p>The review shows every play on the video. Change the stat or the player, or delete the play; the box score follows.</p></div>
+  </div>
+</section>
+
+<section id="camera" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">During the game · One phone</div>
+    <h2>The same buttons on the camera phone<span class="tag">COMING SOON</span></h2>
+    <p class="lead">Filming alone? The camera phone's Stats view puts the same stat and player buttons beside the live picture. The picture stays big enough to check the court is still in frame, and the scoreboard on it confirms every point.</p>
+  </div>
+  <figure class="wide-fig">
+    <div class="ph wide"><img src="img/vb/cam_start.jpg" width="1688" height="780" loading="lazy" alt="Camera phone before the first serve, with the starters card on the picture"></div>
+    <figcaption><b>Before the first serve.</b> As starters are tapped, the lineup card fills in on the picture, just as it will appear on the video.</figcaption>
+  </figure>
+  <figure class="wide-fig">
+    <div class="ph wide"><img src="img/vb/cam_stats_who.jpg" width="1688" height="780" loading="lazy" alt="Camera phone during the game, asking who got the kill"></div>
+    <figcaption><b>During the game.</b> "Clip marked" shows on the picture when a stat earns a highlight. Record, pause, highlight and stop are the camera's usual buttons, and End game sits beside GO LIVE. Tap the picture to go back to Big video.</figcaption>
+  </figure>
+</section>
+
+<section id="review" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">After the game · For coaches and managers</div>
+    <h2>One review for video, stats, score and highlights</h2>
+    <p class="lead">When the game ends, its page shows Review this game with a short to-do list. Everything is fixed in one place, before families see it.</p>
+  </div>
+  <div class="shots">
+    <figure><div class="ph"><img src="img/vb/main.jpg" width="780" height="1688" loading="lazy" alt="Game page with Review this game"></div><h3>Review this game</h3><figcaption>What still needs doing: plays with no player, a set score that doesn't add up, reels to share.</figcaption></figure>
+    <figure><div class="ph"><img src="img/vb/review.jpg" width="780" height="1688" loading="lazy" alt="Review: the video and the play list"></div><h3>Plays</h3><figcaption>The game video with every play marked on it, and the play list. Tap a play to jump to it in the video.</figcaption></figure>
+    <figure><div class="ph"><img src="img/vb/play.jpg" width="780" height="1688" loading="lazy" alt="Fix one play"></div><h3>Fix one play</h3><figcaption>Change the stat or the player, trim the clip, leave it out of reels, or delete the play. The box score, season stats and the player's reel follow.</figcaption></figure>
+    <figure><div class="ph"><img src="img/vb/assign.jpg" width="780" height="1688" loading="lazy" alt="Who got it: one play at a time"></div><h3>Who got it?</h3><figcaption>The plays tapped without a player, one at a time. The clip loops; tap the number and the next play starts on its own.</figcaption></figure>
+    <figure><div class="ph"><img src="img/vb/players.jpg" width="780" height="1688" loading="lazy" alt="Players and their reels"></div><h3>Players</h3><figcaption>Each player's stats and reel. When a play changes, only the reels it touches need updating.</figcaption></figure>
+    <figure><div class="ph"><img src="img/vb/finish.jpg" width="780" height="1688" loading="lazy" alt="Finish: score check and sharing"></div><h3>Finish</h3><figcaption>A score check for each set, reels to update, then sharing: the full game on YouTube, player reels, and a note to families.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">Highlights</div>
+    <h2>Highlights come from the stats</h2>
+    <p class="lead">There's no separate highlight button to remember. The stat taps mark the clips.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Marked at the tap</h3><p>Every kill, ace, block, dig and assist marks a clip for the player who made it, at the moment it's tapped. Errors never make a clip.</p></div>
+    <div class="card"><h3>Cut for you</h3><p>With a full game recording, clips are cut from the video after the game. With Highlights only, the phone saves just the marked plays as they happen.</p></div>
+    <div class="card"><h3>One reel per player</h3><p>Each player's clips go into their own reel, with their name on each play, ready to go on the team's YouTube channel and to their family.</p></div>
+  </div>
+</section>
+
+<section id="families" class="s-wrap sec">
+  <div class="head">
+    <div class="s-eb">What families see</div>
+    <h2>Families see the game. Coaches see the details.</h2>
+  </div>
+  <div class="who">
+    <div class="card"><h3>Families and followers</h3><ul>
+      <li>The live score and play-by-play on the game page</li>
+      <li>The box score: kills, aces, blocks, digs and assists for each player</li>
+      <li>The team's total errors, never a player's own</li>
+      <li>Their player's highlight reel</li></ul></div>
+    <div class="card"><h3>Coaches and managers</h3><ul>
+      <li>Everything families see</li>
+      <li>Each player's errors and serve errors</li>
+      <li>The game review: plays, players, score and reels</li>
+      <li>Who keeps score and who gets clips</li></ul></div>
+  </div>
+  <div class="privacy">
+    <div class="lock" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <div><h3>A player's mistakes stay with the coaches</h3>
+      <p>Errors and serve errors are tracked for coaching, not for the stands. They never appear by name on the game page, in the live play-by-play or in anything sent to families. Families only see how many the team made.</p></div>
+  </div>
+</section>
+
+<section class="s-wrap end">
+  <p>Questions? Write to <a href="mailto:support@scoreframe.app">support@scoreframe.app</a> and you'll hear back from a person.</p>
+  <a class="s-btn" href="scoreframe-volleyball-guide.pdf" download>Download the PDF</a>
+</section>
+<footer class="s-wrap foot"><a href="/">ScoreFrame app</a><a href="/club.html">For clubs</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></footer>
+</main>
+</body>
+</html>
