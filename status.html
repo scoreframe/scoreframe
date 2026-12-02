@@ -344,34 +344,33 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">1 Dec 2026 · Play 1.1.1976 to production review · iOS 1.2.421 (917) to review · App Store 1.2.420</span>
+    <span class="stamp">1 Dec 2026, evening · Play 1.1.1982 live · iOS 1.2.421 (918) in review · watch 1.0.3 in review</span>
   </div>
   <p class="lede">
-    New 1 Dec: both stores have volleyball <strong>Team stats</strong> and <strong>Review this game</strong>. Android <strong>1.1.1976</strong> went to Play production (full rollout, in Google's review; 1938 stays live until it's approved). iOS <strong>1.2.421 (917)</strong> is waiting for App Store review and releases on approval.
-    Team stats now also runs on the camera phone beside the live picture. Holding a team's +1 takes back its last point, with the stat, the clip and a kill's assist. Kids' individual errors are staff-only everywhere; team totals still show.
+    New this evening: Play production <strong>1.1.1982</strong> is live with Team stats, Review this game and the highlights-only clip fix. iOS <strong>1.2.421 (918)</strong> is in App Store review and releases on approval. Testers have <strong>1.1.1986</strong>: going Pro turns on Advanced scoring and shows a thank-you, the camera asks for access again after a store reinstall, and the Samsung ultra-wide picture fix. Club batch 1 (20 clubs) is sent; batch 2 (43) is ready for your OK.
   </p>
 
   <h2>Where the code is</h2>
   <div class="channels">
     <div class="ch live">
       <span class="ch-name">Play production</span>
-      <span class="ch-ver">1.1.1976</span>
-      <span class="ch-note">sent 1 Dec, full rollout, in Google's review; 1.1.1938 is live (approved, you told me 30 Nov)</span>
+      <span class="ch-ver">1.1.1982</span>
+      <span class="ch-note">live (you confirmed 1 Dec); watch 1.0.3 (orange icon) in Google's review</span>
     </div>
     <div class="ch live">
       <span class="ch-name">App Store</span>
       <span class="ch-ver">1.2.420</span>
-      <span class="ch-note">live; 1.2.421 (917) waiting for review, release on approval (1 Dec)</span>
+      <span class="ch-note">live; 1.2.421 (918) waiting for review, release on approval (1 Dec)</span>
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.1976</span>
-      <span class="ch-note">same build as production: Team stats on the camera phone, hold +1 to take back, review fix (1 Dec)</span>
+      <span class="ch-ver">1.1.1986</span>
+      <span class="ch-note">going Pro: Advanced scoring + thank-you; camera ask after reinstall; ultra-wide crop (1 Dec)</span>
     </div>
     <div class="ch">
-      <span class="ch-name">iOS TestFlight</span>
-      <span class="ch-ver">1.2.421 (917)</span>
-      <span class="ch-note">the build in App Store review; simulator-tested, not yet on a phone (1 Dec)</span>
+      <span class="ch-name">iOS</span>
+      <span class="ch-ver">committed</span>
+      <span class="ch-note">going-Pro work + purchase logging fix compile; not on a phone yet (needs the next build)</span>
     </div>
   </div>
 
@@ -379,59 +378,45 @@ onAuthStateChanged(auth, async (user) => {
   <div class="items">
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Team stats on the camera phone</span>
-        <span class="chip">Android 1.1.1976 · iOS 1.2.421 on approval</span>
+        <span class="item-title">Club batch 2</span>
+        <span class="chip">your OK to send</span>
       </div>
-      <p class="item-body">A volleyball game with Player stats and a roster, camera phone in landscape, Stats view: score a few plays, hold a team's +1 and take one back, tap the picture for Big video. Tested on the emulator and an iPhone simulator, not on a real phone.</p>
+      <p class="item-body">43 small clubs (3–8 teams this season, smallest first, no school addresses), test-run and ready in outreach/batch2.csv. About 15 a day. Batch 1 is done: 20 sent, no bounces or opt-outs, one reply (Kristina, Olathe POWER).</p>
     </div>
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Try Circle my player (Labs)</span>
-        <span class="chip">Android 1.1.1928+ · iPhone direct install</span>
+        <span class="item-title">Test on your phone</span>
+        <span class="chip">Android</span>
       </div>
-      <p class="item-body">Labs › Circle my player in highlights (downloads the player-finding files once). Then end a game with tagged plays and build reels: each play should show an orange circle at the player's feet while her number is visible. Android also has the switch on the reel picker. Tested on the public test clip on the emulator, the A51 (~35 s a play) and the iPhone SE (circle shorter there; tuning next).</p>
+      <p class="item-body">Highlights-only on the store build (tap a stat, then the player: one clip named for them). On 1.1.1986 (uninstall the store build first): Force PRO in the tier switcher shows the thank-you and turns on Advanced; the camera asks for access on the fresh install; zoom below 1x on the S26 Ultra fills the screen.</p>
     </div>
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Try the new Sharing screen (1.1.1889)</span>
-        <span class="chip">Android now · iPhone next upload</span>
+        <span class="item-title">Drafts waiting</span>
+        <span class="chip">send?</span>
       </div>
-      <p class="item-body">Edit team › Sharing and people. Invite a few people at once and watch each one tick off; open People to see the ladder and move someone up or down. Tested on the emulator with our own test accounts.</p>
+      <p class="item-body">Erik (SF-ZWVK5M), Dave (SF-8NDVGC), Andreas's German Play review reply, Denis's email. Heather's text is yours to send.</p>
     </div>
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Try a live game (1.1.1886 · 1.2.408)</span>
-        <span class="chip">both phones</span>
+        <span class="item-title">Decisions</span>
+        <span class="chip">open</span>
       </div>
-      <p class="item-body">On a real volleyball game: Listen with the screen off (iPhone especially), the game page's score and play-by-play with and without the stream, and Today's score line. Tested on the emulator, an iPhone simulator and in Chrome, not on a real phone.</p>
+      <p class="item-body">Dave's ideas (full-screen picture on the scoring phone, brighter paused picture); game review step 4 (End Game reel scope, free user's pick, signed-out phones); the self-claim parent email (built, off).</p>
     </div>
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Apple Watch on a real watch</span>
-        <span class="chip">iOS 1.2.407</span>
+        <span class="item-title">Paperwork</span>
+        <span class="chip">yours</span>
       </div>
-      <p class="item-body">The watch app has only run on simulators. A live game's score on the watch and taps scoring from it are the first things to check.</p>
+      <p class="item-body">Kansas registered agent, D-U-N-S, Google payments profile, USPTO form, Stripe public address.</p>
     </div>
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Club outreach</span>
-        <span class="chip">waiting on you</span>
+        <span class="item-title">iPhone build</span>
+        <span class="chip">when you want it</span>
       </div>
-      <p class="item-body">20 small Midwest clubs picked for the first batch ($10/team locked for a year). Nothing is sent until the PO box, clubs@scoreframe.app and your OK on the email text.</p>
-    </div>
-    <div class="item">
-      <div class="item-head">
-        <span class="item-title">Dated jobs</span>
-        <span class="chip">soon</span>
-      </div>
-      <p class="item-body">App Store App Privacy; OAuth inactive clients before about Nov 28; club data cleanup before December.</p>
-    </div>
-    <div class="item">
-      <div class="item-head">
-        <span class="item-title">Held replies</span>
-        <span class="chip">drafts</span>
-      </div>
-      <p class="item-body">Spencer's reply and David Fisher's Wi-Fi Direct reply are drafts, not sent.</p>
+      <p class="item-body">The going-Pro work and the purchase logging fix (it logged a purchase on every launch) are committed and compile; they reach a phone with the next TestFlight or direct install.</p>
     </div>
   </div>
 
