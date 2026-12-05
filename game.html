@@ -1176,7 +1176,7 @@ window.sfClubOffline = function (t) {
 
 <div class="footer">
     Powered by <a href="https://scoreframe.app">ScoreFrame</a>
-    <span class="page-version">game.html v54</span>
+    <span class="page-version">game.html v55</span>
 </div>
 
 <script type="module">
@@ -2566,7 +2566,7 @@ function renderGame(hub, game) {
 // Replaces the Labs copy of this page (labs/game.html), which read an events
 // array on the game doc.
 const LV = { on: false, live: false, hub: null, game: null, events: [], meta: {}, box: null,
-             latest: false, showAll: false, filter: 'all', timer: null, sig: '', metaSig: '', ourSide: 'home' };
+             latest: false, showAll: false, filter: 'all', timer: null, sig: '', metaSig: '', ourSide: 'home', seekTimer: null };
 
 function lvColor(c, fallback) {
     const n = Number(c);
@@ -2667,10 +2667,38 @@ window.lvToggleLatest = () => { LV.latest = !LV.latest; lvRender(true); };
 window.lvShowAll = () => { LV.showAll = !LV.showAll; lvRender(true); };
 window.lvFilter = (f) => { LV.filter = f; lvRender(true); };
 window.lvSeek = (ms) => {
-    if (!ytPlayer || !ytPlayerReady) return;
     // The play is tapped at the end of the rally: start a little before it.
-    try { ytPlayer.seekTo(Math.max(0, ms / 1000 - 10), true); ytPlayer.playVideo(); } catch (_) {}
-    setTimeout(() => lvRender(true), 600);
+    const sec = Math.max(0, ms / 1000 - 10);
+    const stream = playlistStreams[playlistIndex];
+    document.querySelector('.video-embed-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clearInterval(LV.seekTimer);
+    // No player yet: mount the video starting at the play.
+    if (!ytPlayer || !ytPlayerReady) { if (stream) seekToHighlight(sec, 'youtube', stream.url, true); return; }
+    let st = -1;
+    try { st = ytPlayer.getPlayerState(); } catch (_) {}
+    if (st === 1 || st === 2 || st === 3) {
+        try { ytPlayer.seekTo(sec, true); ytPlayer.playVideo(); } catch (_) {}
+        setTimeout(() => lvRender(true), 600);
+        return;
+    }
+    // 2026-12-05 (Eric: "none of those plays … go to the right place in the video, they don't even
+    // do anything"): a video that has never played ignores seekTo and starts at 0:00. Start it, and
+    // jump once it is playing; if it never starts, mount it again at the play.
+    const p = ytPlayer, t0 = Date.now();
+    try { p.playVideo(); } catch (_) {}
+    LV.seekTimer = setInterval(() => {
+        if (p !== ytPlayer) { clearInterval(LV.seekTimer); return; }
+        let s2 = -1;
+        try { s2 = p.getPlayerState(); } catch (_) {}
+        if (s2 === 1 || s2 === 2) {
+            clearInterval(LV.seekTimer);
+            try { p.seekTo(sec, true); p.playVideo(); } catch (_) {}
+            setTimeout(() => lvRender(true), 600);
+        } else if (Date.now() - t0 > 10000) {
+            clearInterval(LV.seekTimer);
+            if (stream) seekToHighlight(sec, 'youtube', stream.url, true);
+        }
+    }, 200);
 };
 
 /** The sets so far: [{h, a}] by set number (1-based), from what's visible. */
@@ -4040,8 +4068,9 @@ function formatRelativeTime(ms) {
     }
 }
 
-function seekToHighlight(seconds, platform, baseUrl) {
-    if (platform === 'youtube' && ytPlayer && ytPlayerReady) {
+/** [remount]: skip seekTo and mount the video again at [seconds] (a player that never played ignores seekTo). */
+function seekToHighlight(seconds, platform, baseUrl, remount) {
+    if (!remount && platform === 'youtube' && ytPlayer && ytPlayerReady) {
         try {
             ytPlayer.seekTo(seconds, true);
             ytPlayer.playVideo();
@@ -4070,7 +4099,7 @@ function seekToHighlight(seconds, platform, baseUrl) {
                 modestbranding: '1', rel: '0', playsinline: '1',
                 color: 'white', iv_load_policy: '3', enablejsapi: '1',
                 origin: window.location.origin,
-                autoplay: '1', start: String(seconds),
+                autoplay: '1', start: String(Math.floor(seconds)),
             });
             const src = `https://www.youtube.com/embed/${id}?${ps.toString()}`;
             const iframeId = 'sf-primary-player';
