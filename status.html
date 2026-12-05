@@ -344,33 +344,33 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">1 Dec 2026, evening · Play 1.1.1982 live · iOS 1.2.421 (918) in review · watch 1.0.3 in review</span>
+    <span class="stamp">5 Dec 2026, morning · Play 1.1.1996 in review · iOS 1.2.422 (920) live · testers 1.1.1999</span>
   </div>
   <p class="lede">
-    New this evening: Play production <strong>1.1.1982</strong> is live with Team stats, Review this game and the highlights-only clip fix. iOS <strong>1.2.421 (918)</strong> is in App Store review and releases on approval. Testers have <strong>1.1.1986</strong>: going Pro turns on Advanced scoring and shows a thank-you, the camera asks for access again after a store reinstall, and the Samsung ultra-wide picture fix. Club batch 1 (20 clubs) is sent; batch 2 (43) is ready for your OK.
+    New since 1 Dec: iOS <strong>1.2.422 (920)</strong> is live and Play production <strong>1.1.1996</strong> is in Google's review (lens buttons, What's new and Did you know?, live roster updates). Overnight, testers got <strong>1.1.1999</strong>: tournaments move and cancel together with their matches, change emails name the last day and open the tournament page, and a roster that came down empty on a fresh sign-in now arrives. Club batch 2 is done: 63 clubs emailed in total.
   </p>
 
   <h2>Where the code is</h2>
   <div class="channels">
-    <div class="ch live">
+    <div class="ch">
       <span class="ch-name">Play production</span>
-      <span class="ch-ver">1.1.1982</span>
-      <span class="ch-note">live (you confirmed 1 Dec); watch 1.0.3 (orange icon) in Google's review</span>
+      <span class="ch-ver">1.1.1996</span>
+      <span class="ch-note">in Google's review (sent 4 Dec); 1.1.1982 live until then</span>
     </div>
     <div class="ch live">
       <span class="ch-name">App Store</span>
-      <span class="ch-ver">1.2.420</span>
-      <span class="ch-note">live; 1.2.421 (918) waiting for review, release on approval (1 Dec)</span>
+      <span class="ch-ver">1.2.422</span>
+      <span class="ch-note">build 920 live (released on approval)</span>
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.1986</span>
-      <span class="ch-note">going Pro: Advanced scoring + thank-you; camera ask after reinstall; ultra-wide crop (1 Dec)</span>
+      <span class="ch-ver">1.1.1999</span>
+      <span class="ch-note">tournaments move/cancel with their matches; roster after sign-in (5 Dec)</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS</span>
       <span class="ch-ver">committed</span>
-      <span class="ch-note">going-Pro work + purchase logging fix compile; not on a phone yet (needs the next build)</span>
+      <span class="ch-note">same tournament and roster fixes, simulator-tested; next TestFlight batch</span>
     </div>
   </div>
 
@@ -378,50 +378,64 @@ onAuthStateChanged(auth, async (user) => {
   <div class="items">
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Club batch 2</span>
-        <span class="chip">your OK to send</span>
+        <span class="item-title">Cold-email domain</span>
+        <span class="chip">decide</span>
       </div>
-      <p class="item-body">43 small clubs (3–8 teams this season, smallest first, no school addresses), test-run and ready in outreach/batch2.csv. About 15 a day. Batch 1 is done: 20 sent, no bounces or opt-outs, one reply (Kristina, Olathe POWER).</p>
+      <p class="item-body">Club emails go from clubs@scoreframe.app, the same domain as families' game and schedule emails. Recommended: a separate domain (for example getscoreframe.app) and 2–3 weeks of light warm-up before the next batch. scoreframe.app already has SPF, DKIM and DMARC.</p>
     </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Test on your phone</span>
-        <span class="chip">Android</span>
+        <span class="chip">Android 1.1.1999</span>
       </div>
-      <p class="item-body">Highlights-only on the store build (tap a stat, then the player: one clip named for them). On 1.1.1986 (uninstall the store build first): Force PRO in the tier switcher shows the thank-you and turns on Advanced; the camera asks for access on the fresh install; zoom below 1x on the S26 Ultra fills the screen.</p>
+      <p class="item-body">Edit a future tournament (Tournament details or Team settings › Schedule): change the dates with Options › Tell followers on, and check the email and that its matches moved. Lens buttons on the S26 Ultra.</p>
     </div>
     <div class="item">
       <div class="item-head">
-        <span class="item-title">Drafts waiting</span>
-        <span class="chip">send?</span>
+        <span class="item-title">When Play 1.1.1996 is live</span>
+        <span class="chip">drafts</span>
       </div>
-      <p class="item-body">Erik (SF-ZWVK5M), Dave (SF-8NDVGC), Andreas's German Play review reply, Denis's email. Heather's text is yours to send.</p>
-    </div>
-    <div class="item">
-      <div class="item-head">
-        <span class="item-title">Decisions</span>
-        <span class="chip">open</span>
-      </div>
-      <p class="item-body">Dave's ideas (full-screen picture on the scoring phone, brighter paused picture); game review step 4 (End Game reel scope, free user's pick, signed-out phones); the self-claim parent email (built, off).</p>
-    </div>
-    <div class="item">
-      <div class="item-head">
-        <span class="item-title">Paperwork</span>
-        <span class="chip">yours</span>
-      </div>
-      <p class="item-body">Kansas registered agent, D-U-N-S, Google payments profile, USPTO form, Stripe public address.</p>
+      <p class="item-body">Tell Erik G. the lens presets were his idea (SF-RZ96ZR) and that the zoom lag fix is out (SF-ZWVK5M). Drafts only, with your OK.</p>
     </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">iPhone build</span>
         <span class="chip">when you want it</span>
       </div>
-      <p class="item-body">The going-Pro work and the purchase logging fix (it logged a purchase on every launch) are committed and compile; they reach a phone with the next TestFlight or direct install.</p>
+      <p class="item-body">The tournament and roster fixes are committed and simulator-tested; they reach a phone with the next TestFlight.</p>
+    </div>
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Decisions and paperwork</span>
+        <span class="chip">open</span>
+      </div>
+      <p class="item-body">Dave's ideas, game review step 4, the self-claim parent email (built, off). Kansas registered agent, D-U-N-S, Google payments profile, USPTO form, Stripe public address; Stripe settings (ACH, receipts, the Stinky Butts invoice, the 51¢ test).</p>
     </div>
   </div>
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Tournaments: edit, move, cancel (4–5 Dec)</span>
+        <span class="chip">Android 1.1.1997–1999 · iOS next upload · email live</span>
+      </div>
+      <p class="item-body">Tournament details opens the full edit sheet with first and last day, place and Options › Tell followers. Moving a tournament moves its unplayed matches; cancelling one cancels them; boxes and notices say tournament. The email names the last day, opens the tournament page and adds a calendar entry to the last day. A photo-imported name stuck in the opponent slot moves to the name. Team settings › Schedule opens tournaments as tournaments, and on the iPhone it now redraws after a save.</p>
+    </div>
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Roster after a fresh sign-in (5 Dec)</span>
+        <span class="chip">Android 1.1.1999 · iOS next upload</span>
+      </div>
+      <p class="item-body">Signing in on a new phone could leave a team with no players (the roster arrived a moment before the team and was dropped, an old race). Now it's kept and applied, with full names.</p>
+    </div>
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Lens buttons, What's new, live roster (2–3 Dec)</span>
+        <span class="chip">Play 1.1.1996 in review · App Store 1.2.422</span>
+      </div>
+      <p class="item-body">Lens buttons on every phone with 2+ back lenses (tap jumps to a lens, slide zooms), also in the camera's Stats view. What's new with You may have missed and Did you know? (hidden gestures). A roster changed on the web or another phone shows right away.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Team stats + Review this game (30 Nov – 1 Dec)</span>
