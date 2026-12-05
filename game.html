@@ -1176,7 +1176,7 @@ window.sfClubOffline = function (t) {
 
 <div class="footer">
     Powered by <a href="https://scoreframe.app">ScoreFrame</a>
-    <span class="page-version">game.html v55</span>
+    <span class="page-version">game.html v56</span>
 </div>
 
 <script type="module">
@@ -2706,7 +2706,11 @@ function lvSets(vis) {
     const sets = {};
     for (const ev of vis) {
         if ((ev.k === 'set' || ev.k === 'match') && Array.isArray(ev.fs)) {
-            const n = ev.k === 'set' ? (ev.hSets || 0) + (ev.aSets || 0) : (ev.set || 1);
+            // Number a finished set by sets won so far, for BOTH entries: the phone
+            // tags set/match entries with the set it moves on to, so a 2–0 match end
+            // carries set 3 and drew a phantom won "Set 3" (ISU vs Wisconsin alumni,
+            // 2026-12-05). ev.set is only a fallback for an entry without set counts.
+            const n = ((ev.hSets || 0) + (ev.aSets || 0)) || ev.set || 1;
             sets[n] = { h: ev.fs[0] || 0, a: ev.fs[1] || 0, done: true };
         } else if (ev.set && !(sets[ev.set] && sets[ev.set].done)) {
             sets[ev.set] = { h: ev.hs || 0, a: ev.as || 0, done: false };
