@@ -344,11 +344,11 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">5 Dec 2026, day · Play 1.1.1996 in review · iOS 1.2.422 (920) live · testers 1.1.2000 and iOS 1.2.423 (921)</span>
+    <span class="stamp">6 Dec 2026, overnight · Play 1.1.1996 in review · iOS 1.2.424 (922) in App Store review · testers 1.1.2004</span>
   </div>
   <p class="lede">
-    <strong>Today:</strong> the announcer on the stream (volleyball) is built: Go live › Announcer mixes the Game radio voice into the stream itself, in sync for everyone watching (Android 1.1.2000 for testers; iPhone committed). Tapping a play on the game page now jumps the video (game.html v55). The radio says "Team A" as the letter.
-    New since 1 Dec: iOS <strong>1.2.422 (920)</strong> is live and Play production <strong>1.1.1996</strong> is in Google's review (lens buttons, What's new and Did you know?, live roster updates). Overnight, testers got <strong>1.1.1999</strong>: tournaments move and cancel together with their matches, change emails name the last day and open the tournament page, and a roster that came down empty on a fresh sign-in now arrives. Club batch 2 is done: 63 clubs emailed in total.
+    <strong>Overnight:</strong> the warm-up audit is done. A first tap that reached a server function that had been idle waited about 7 seconds; it now waits about 2.4 (deployed, no extra cost). Both apps were read call by call: almost every server action already showed Saving… or Working…, and the last silent ones now do too (Android 1.1.2004, iOS committed).
+    Since yesterday: iOS <strong>1.2.424 (922)</strong> is in App Store review with the announcer (released on approval), GO LIVE opens at once with a "Checking…" spinner, the announcer has its own button next to LIVE, and the game page no longer shows a phantom third set (v56).
   </p>
 
   <h2>Where the code is</h2>
@@ -360,18 +360,18 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch live">
       <span class="ch-name">App Store</span>
-      <span class="ch-ver">1.2.422</span>
-      <span class="ch-note">build 920 live (released on approval)</span>
+      <span class="ch-ver">1.2.424</span>
+      <span class="ch-note">build 922 in review (sent 5 Dec, released on approval); 1.2.422 live until then</span>
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2000</span>
-      <span class="ch-note">announcer on the stream (Go live › Announcer, chip next to LIVE); 1999: tournaments, roster after sign-in</span>
+      <span class="ch-ver">1.1.2004</span>
+      <span class="ch-note">2004: progress on the last silent waits; 2003: GO LIVE opens at once; 2002: announcer button; 2001: announcer setting on the left</span>
     </div>
     <div class="ch">
-      <span class="ch-name">iOS</span>
-      <span class="ch-ver">1.2.423 (921)</span>
-      <span class="ch-note">TestFlight, 5 Dec: tournament and roster fixes. The announcer is committed (ea51c21c) for the next TestFlight</span>
+      <span class="ch-name">iOS next build</span>
+      <span class="ch-ver">committed</span>
+      <span class="ch-note">announcer button (740b2cf8), channel check in the background (0ab95af8), tonight's progress fixes (505e53b4)</span>
     </div>
   </div>
 
@@ -416,6 +416,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Warm-up audit (6 Dec, overnight)</span>
+        <span class="chip">server live · Android 1.1.2004 · iOS next upload</span>
+      </div>
+      <p class="item-body">Cause: every server function loads the whole functions codebase, and one file loaded a heavy Google library up front, so an idle function took about 7 s to answer its first call. That library now loads only when needed, and the 104 functions people wait on run on a bigger instance: about 2.4 s cold, 0.2 s warm. Cost about $0 (low volume, inside the free tier). Always-warm instances would cost about $5–12 a month each and aren't needed now. App fixes: practices-only import, AES lookup, older invite Accept buttons, account sheet Sign out and Delete account, team delete, email-follower remove.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Tournaments: edit, move, cancel (4–5 Dec)</span>
