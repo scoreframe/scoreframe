@@ -498,6 +498,10 @@ function icsGames(ics, teamName) {
 
 function importPreview(found, practices = []) {
   const d = $('dlg'); d.className = 'wide';
+  // A bowling meet (2026-12-08): saved as an event with every school on it, not a game against one.
+  const bowling = /^bowling$/i.test((S.team && S.team.sport) || '');
+  const meetOf = (g) => bowling && Array.isArray(g.schools) && g.schools.length > 0;
+  const meetName = (g) => g.opponent || (g.location ? `Meet at ${g.location}` : 'Bowling meet');
   const timed = practices.filter(p => p.start);
   const dates = timed.map(p => p.date).sort();
   const nice = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -512,15 +516,18 @@ function importPreview(found, practices = []) {
         <td><input type="checkbox" id="ic${i}" checked aria-label="Add"></td>
         <td><input type="date" id="id${i}" value="${esc(g.date)}"></td>
         <td><input type="time" id="it${i}" value="${esc(g.time || '')}"></td>
-        <td><input id="io${i}" value="${esc(g.opponent)}" style="width:100%;">${g.sourceText ? `<div class="muted" style="font-size:11px;">Read: ${esc(g.sourceText)}</div>` : ''}</td>
+        <td><input id="io${i}" value="${esc(meetOf(g) ? meetName(g) : g.opponent)}" style="width:100%;" aria-label="${meetOf(g) ? 'Meet' : 'Opponent or event'}">${meetOf(g) ? `<label for="is${i}" class="muted" style="font-size:12px;display:block;margin-top:6px;">Schools, one per line (${g.schools.length})</label><textarea id="is${i}" rows="3" style="width:100%;">${esc(g.schools.join('\n'))}</textarea>` : ''}${g.sourceText ? `<div class="muted" style="font-size:11px;">Read: ${esc(g.sourceText)}</div>` : ''}</td>
         <td><select id="ih${i}"><option value="">Not sure</option><option value="home"${g.homeAway === 'home' ? ' selected' : ''}>Home</option><option value="away"${g.homeAway === 'away' ? ' selected' : ''}>Away</option></select></td>
         <td><input id="il${i}" value="${esc(g.location || '')}" style="width:100%;"></td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="row"><button class="btn primary" type="button" id="iAdd">Add</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div>
   </form>`;
   d.showModal();
   $('iAdd').onclick = (ev) => busy(ev.currentTarget, async () => {
-    const games = found.map((g, i) => ({ on: $(`ic${i}`).checked, date: toMs($(`id${i}`).value, $(`it${i}`).value), opponent: $(`io${i}`).value.trim(), homeAway: $(`ih${i}`).value, location: $(`il${i}`).value.trim(), notes: g.notes || '', imported: true }))
-      .filter(g => g.on && g.date && g.opponent);
+    const games = found.map((g, i) => {
+      const row = { on: $(`ic${i}`).checked, date: toMs($(`id${i}`).value, $(`it${i}`).value), opponent: $(`io${i}`).value.trim(), homeAway: $(`ih${i}`).value, location: $(`il${i}`).value.trim(), notes: g.notes || '', imported: true };
+      const schools = $(`is${i}`) ? [...new Set($(`is${i}`).value.split(/[\n,]/).map(x => x.trim()).filter(Boolean))] : [];
+      return schools.length ? { ...row, eventName: row.opponent, opponent: '', multiGame: true, schools } : row;
+    }).filter(g => g.on && g.date && (g.opponent || g.eventName));
     const withPractices = !!($('iPr') && $('iPr').checked);
     if (!games.length && !withPractices) return toast('Nothing ticked with a date and opponent.');
     let added = 0, pAdded = 0;
