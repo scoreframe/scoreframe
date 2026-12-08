@@ -479,19 +479,20 @@ function icsGames(ics, teamName) {
   const out = []; let ev = null;
   for (const raw of ics.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/)) {
     const line = raw.trim(), val = line.slice(line.indexOf(':') + 1).trim();
-    if (line === 'BEGIN:VEVENT') ev = { s: '', loc: '', start: '' };
+    if (line === 'BEGIN:VEVENT') ev = { s: '', loc: '', start: '', end: '' };
     else if (line === 'END:VEVENT' && ev) {
-      const w = when(ev.start), low = ev.s.toLowerCase();
+      const w = when(ev.start), we = ev.end ? when(ev.end) : null, low = ev.s.toLowerCase();
       if (w && ev.s && !NOISE.some(n => low.includes(n))) {
         let opp = ev.s; if (teamName) opp = opp.split(new RegExp(teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig')).join(' ');
         opp = opp.replace(/\b(vs\.?|v\.?|at)\b/ig, ' ').replace(/@/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–:,]+|[\s\-–:,]+$/g, '');
-        out.push({ opponent: opp, date: w.date, time: w.time, location: ev.loc.replace(/\\,/g, ',') || null,
+        out.push({ opponent: opp, date: w.date, time: w.time, end: we && w.time && we.date === w.date ? we.time : null, location: ev.loc.replace(/\\,/g, ',') || null,
           homeAway: /@| at /.test(low) ? 'away' : (/ vs| v /.test(low) ? 'home' : 'unknown'), notes: null, confidence: 1, on: true });
       }
       ev = null;
     } else if (ev && line.startsWith('SUMMARY')) ev.s = val.replace(/\\,/g, ',');
     else if (ev && line.startsWith('LOCATION')) ev.loc = val;
     else if (ev && line.startsWith('DTSTART')) ev.start = val;
+    else if (ev && line.startsWith('DTEND')) ev.end = val;
   }
   return out.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
 }
@@ -502,6 +503,15 @@ function importPreview(found, practices = []) {
   const bowling = /^bowling$/i.test((S.team && S.team.sport) || '');
   const meetOf = (g) => bowling && Array.isArray(g.schools) && g.schools.length > 0;
   const meetName = (g) => g.opponent || (g.location ? `Meet at ${g.location}` : 'Bowling meet');
+  // How long each one lasts (Eric 2026-12-08): for rows with a time and no end of their own; remembered per team.
+  const LENGTHS = [30, 45, 60, 75, 90, 120, 150, 180, 240];
+  const lenLabel = (m) => m < 60 ? `${m} min` : m % 60 === 0 ? `${m / 60} hr` : `${Math.floor(m / 60)} hr ${m % 60} min`;
+  const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const ownLen = (g) => { const a = toMin(g.time), b = toMin(g.end); if (a == null || b == null) return 0; const d = (b - a + 1440) % 1440; return d >= 15 && d <= 720 ? d : 0; };
+  let savedLen = 60; try { savedLen = +localStorage.getItem('import_length_' + S.teamId) || 60; } catch (_) {}
+  if (!(savedLen >= 15 && savedLen <= 720)) savedLen = 60;
+  const noun = bowling ? 'meet' : 'game';
+  const needLen = found.some(g => g.time && !ownLen(g));
   const timed = practices.filter(p => p.start);
   const dates = timed.map(p => p.date).sort();
   const nice = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -510,12 +520,16 @@ function importPreview(found, practices = []) {
     <div class="muted" style="font-size:14px;">Untick anything that isn't yours, and fix what's wrong before adding.</div>
     ${timed.length ? `<label style="display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;color:var(--ink);"><input type="checkbox" id="iPr" checked style="width:20px;height:20px;">Add ${timed.length} practice${timed.length === 1 ? '' : 's'}, ${esc(nice(dates[0]))} to ${esc(nice(dates[dates.length - 1]))}</label>
     ${practices.length > timed.length ? `<div class="muted" style="font-size:13px;">${practices.length - timed.length} had no time and will be left out.</div>` : ''}` : ''}
-    ${found.length ? `<div class="scroll" style="border:1px solid var(--ln);border-radius:12px;"><table class="tbl" style="min-width:760px;">
-      <thead><tr><th><span class="hide">Add</span></th><th>Date</th><th>Time</th><th>Opponent or event</th><th>Home/away</th><th>Where</th></tr></thead>
+    ${needLen ? `<div class="row" style="align-items:center;gap:10px;"><label for="iLen" style="font-size:15px;font-weight:700;color:var(--ink);margin:0;">Each ${noun} lasts</label>
+      <select id="iLen">${[...new Set([...LENGTHS, savedLen])].sort((a, b) => a - b).map(m => `<option value="${m}"${m === savedLen ? ' selected' : ''}>${lenLabel(m)}</option>`).join('')}</select>
+      <span class="muted" style="font-size:13px;">${found.some(g => g.time && ownLen(g)) ? 'For the ones without an end time of their own.' : 'Change one in its own row.'}</span></div>` : ''}
+    ${found.length ? `<div class="scroll" style="border:1px solid var(--ln);border-radius:12px;"><table class="tbl" style="min-width:860px;">
+      <thead><tr><th><span class="hide">Add</span></th><th>Date</th><th>Time</th><th>Length</th><th>Opponent or event</th><th>Home/away</th><th>Where</th></tr></thead>
       <tbody>${found.map((g, i) => `<tr${g.confidence < 0.5 ? ' style="background:#FFF8EF;"' : ''}>
         <td><input type="checkbox" id="ic${i}" checked aria-label="Add"></td>
         <td><input type="date" id="id${i}" value="${esc(g.date)}"></td>
         <td><input type="time" id="it${i}" value="${esc(g.time || '')}"></td>
+        <td><select id="iL${i}" aria-label="Length"><option value="0">Same as the others</option>${[...new Set([...LENGTHS, ownLen(g)].filter(Boolean))].sort((a, b) => a - b).map(m => `<option value="${m}"${m === ownLen(g) ? ' selected' : ''}>${lenLabel(m)}</option>`).join('')}</select></td>
         <td><input id="io${i}" value="${esc(meetOf(g) ? meetName(g) : g.opponent)}" style="width:100%;" aria-label="${meetOf(g) ? 'Meet' : 'Opponent or event'}">${meetOf(g) ? `<label for="is${i}" class="muted" style="font-size:12px;display:block;margin-top:6px;">Schools, one per line (${g.schools.length})</label><textarea id="is${i}" rows="3" style="width:100%;">${esc(g.schools.join('\n'))}</textarea>` : ''}${g.sourceText ? `<div class="muted" style="font-size:11px;">Read: ${esc(g.sourceText)}</div>` : ''}</td>
         <td><select id="ih${i}"><option value="">Not sure</option><option value="home"${g.homeAway === 'home' ? ' selected' : ''}>Home</option><option value="away"${g.homeAway === 'away' ? ' selected' : ''}>Away</option></select></td>
         <td><input id="il${i}" value="${esc(g.location || '')}" style="width:100%;"></td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -524,11 +538,13 @@ function importPreview(found, practices = []) {
   d.showModal();
   $('iAdd').onclick = (ev) => busy(ev.currentTarget, async () => {
     const games = found.map((g, i) => {
-      const row = { on: $(`ic${i}`).checked, date: toMs($(`id${i}`).value, $(`it${i}`).value), opponent: $(`io${i}`).value.trim(), homeAway: $(`ih${i}`).value, location: $(`il${i}`).value.trim(), notes: g.notes || '', imported: true };
+      const all = $('iLen') ? +$('iLen').value : savedLen, own = +$(`iL${i}`).value;
+      const row = { on: $(`ic${i}`).checked, date: toMs($(`id${i}`).value, $(`it${i}`).value), opponent: $(`io${i}`).value.trim(), homeAway: $(`ih${i}`).value, location: $(`il${i}`).value.trim(), notes: g.notes || '', imported: true, durationMinutes: own || all };
       const schools = $(`is${i}`) ? [...new Set($(`is${i}`).value.split(/[\n,]/).map(x => x.trim()).filter(Boolean))] : [];
       return schools.length ? { ...row, eventName: row.opponent, opponent: '', multiGame: true, schools } : row;
     }).filter(g => g.on && g.date && (g.opponent || g.eventName));
     const withPractices = !!($('iPr') && $('iPr').checked);
+    if ($('iLen')) { try { localStorage.setItem('import_length_' + S.teamId, $('iLen').value); } catch (_) {} }
     if (!games.length && !withPractices) return toast('Nothing ticked with a date and opponent.');
     let added = 0, pAdded = 0;
     if (games.length) added = (await call('teamScheduleSave', { teamId: S.teamId, action: 'add', games })).added;
