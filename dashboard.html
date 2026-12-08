@@ -205,6 +205,40 @@ window._showSignUp = () => {
 window._switchAuthMode = () => { if (isSignUpMode) window._showSignIn(); else window._showSignUp(); };
 
 // ── No spoilers (2026-09-29): users/{uid}.noSpoilers, merge-written ──
+// The calendar link card (calendar_feed.js). The apps' twin is Calendar and reminders.
+function wireCalendar() {
+    const call = (action) => httpsCallable(functions, 'calendarFeedLink')({ action, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }).then(r => r.data || {});
+    const why = (e, fallback) => /resource-exhausted|failed-precondition/.test((e && e.code) || '') ? e.message : fallback;
+    const setOn = (on) => { const b = $('calOff'); if (b) b.classList.toggle('hide', !on); };
+    getDoc(doc(db, 'users', currentUser.uid)).then(u => setOn(!!(u.exists() && (u.data().calendarFeed || {}).on))).catch(() => {});
+    const busy = async (btn, label, work) => {
+        const was = btn.textContent; btn.disabled = true; btn.textContent = label;
+        try { await work(); } finally { btn.disabled = false; btn.textContent = was; }
+    };
+    $('calAdd').onclick = () => {
+        // Opened now, inside the click, or the browser blocks it as a pop-up.
+        const w = window.open('', '_blank');
+        busy($('calAdd'), 'Opening Google…', async () => {
+            try {
+                const r = await call('link'); setOn(true);
+                if (w) w.location.href = r.google; else location.href = r.google;
+            } catch (e) { if (w) w.close(); toast(why(e, "That didn't go through. Try again.")); }
+        });
+    };
+    $('calCopy').onclick = () => busy($('calCopy'), 'Getting your link…', async () => {
+        let r;
+        try { r = await call('link'); setOn(true); } catch (e) { toast(why(e, "That didn't go through. Try again.")); return; }
+        try { await navigator.clipboard.writeText(r.url); toast('Link copied. Paste it into Google Calendar, Apple Calendar or Outlook.'); }
+        catch (_) { window.prompt('Copy your calendar link:', r.url); }
+    });
+    $('calOff').onclick = () => {
+        if (!confirm('Turn off your calendar link? Google Calendar, Apple Calendar and Outlook stop getting your games. You can make a new link any time.')) return;
+        busy($('calOff'), 'Turning off…', async () => {
+            try { await call('off'); setOn(false); toast('Calendar link turned off.'); } catch (e) { toast("That didn't go through. Try again."); }
+        });
+    };
+}
+
 async function loadNoSpoil() {
     try {
         const u = await getDoc(doc(db, 'users', currentUser.uid));
@@ -645,6 +679,17 @@ function render(invitations, followInvites, matchRequests, actions) {
           ${g.status === 'live' ? '<span class="status s-live">LIVE</span>' : ''}</a>`;
       }).join('')}</div>` : `<div class="card empty">No games on the schedule in the next three weeks.</div>`}</section>`;
 
+    // Google Calendar by link (2026-12-08, calendar_feed.js). On a computer the button opens
+    // Google's Add calendar with the link filled in; Google doesn't add one from its phone app.
+    h += `<section class="sec" id="calSec"><div class="sec-head"><div class="t"><span class="eb">Calendar</span><h2>Your games on Google Calendar</h2>
+        <p class="lede">One click adds a ScoreFrame calendar to your Google account with every team's games and practices. It shows on your phone too and keeps itself up to date.</p></div></div>
+      <div class="card pad settings">
+        <div class="row" style="border-top:0;padding-top:0"><button type="button" class="btn primary" id="calAdd">Add to Google Calendar</button>
+          <button type="button" class="btn ghost sm" id="calCopy">Copy link</button>
+          <button type="button" class="btn link hide" id="calOff">Turn off the link</button></div>
+        <span class="muted">Do this on a computer: Google doesn't add calendars from its phone app. For Apple Calendar or Outlook, copy the link and subscribe to it. Google checks for changes every few hours. Keep the link to yourself: anyone who has it can see your schedule.</span>
+      </div></section>`;
+
     // Teams, by sport.
     h += `<section class="sec" id="teamsSec"><div class="sec-head"><div class="t"><span class="eb">Your teams</span><h2>Teams by sport</h2></div>
         <div class="toolbar"><div class="chips" role="group" aria-label="Show">
@@ -679,6 +724,7 @@ function render(invitations, followInvites, matchRequests, actions) {
     $('content').innerHTML = h;
     renderTeams();
     loadNoSpoil();
+    wireCalendar();
     document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
         FILTER = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTeams();
     });
