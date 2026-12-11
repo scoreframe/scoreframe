@@ -1176,7 +1176,7 @@ window.sfClubOffline = function (t) {
 
 <div class="footer">
     Powered by <a href="https://scoreframe.app">ScoreFrame</a>
-    <span class="page-version">game.html v56</span>
+    <span class="page-version">game.html v57</span>
 </div>
 
 <script type="module">
@@ -1671,16 +1671,26 @@ async function load() {
     setBackLinksToTeam(hubCode);
 
     let hubProfile = null;
+    let gameP = null;   // the game read, started as soon as teamId is known
     try {
         const idx = await getDoc(doc(db, 'hubIndex', hubCode));
         if (!idx.exists()) { showNotFound(); return; }
         teamId = idx.data().teamId;
+        // 2026-12-11 — Everything below needs only teamId, so it starts at once
+        // instead of one read after another (five round trips before the first
+        // paint became two; the in-app page sat on "Loading game..." for
+        // seconds). The game read is awaited further down, in its own try, so
+        // its errors keep their own handling; the no-op catches only stop an
+        // early failure from being reported as unhandled before then.
+        const teamP = retryOnAuthDeny('game.html team', () => getDoc(doc(db, 'teams', teamId)));
+        teamP.catch(() => {});
+        gameP = gameId ? retryOnAuthDeny('game.html game', () => getDoc(doc(db, 'teams', teamId, 'games', gameId))) : null;
+        if (gameP) gameP.catch(() => {});
         // Decide whether this viewer gets full names BEFORE anything renders —
         // see displayPlayerName. Non-blocking failure: an unknown viewer simply
         // stays unvetted, which is the safe direction.
-        await resolveViewerAccess(teamId);
-        await loadFullNames(teamId);
-        const team = await retryOnAuthDeny('game.html team', () => getDoc(doc(db, 'teams', teamId)));
+        await Promise.all([resolveViewerAccess(teamId), loadFullNames(teamId)]);
+        const team = await teamP;
         if (!team.exists()) { showNotFound(); return; }
         const t = team.data();
         if (window.sfClubOffline(t)) return;
@@ -1765,7 +1775,7 @@ async function load() {
     let game = null;
     let isScheduledOnly = false;
     try {
-        const snap = await retryOnAuthDeny('game.html game', () => getDoc(doc(db, 'teams', teamId, 'games', gameId)));
+        const snap = await (gameP || retryOnAuthDeny('game.html game', () => getDoc(doc(db, 'teams', teamId, 'games', gameId))));
         if (!snap.exists()) { showNotFound(); return; }
         game = { id: snap.id, ...snap.data() };
         const status = game.status || '';
