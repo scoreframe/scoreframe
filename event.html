@@ -904,8 +904,11 @@ function renderV2() {
             <div class="v2-res" style="font-size:22px">${r.sets.length ? escH(r.sets[r.sets.length - 1].join('–')) : v2IsScore() ? escH(r.w + '–' + r.l) : ''}</div></a>`;
     }
     if (next) {
-        const mins = Math.round((next.time - Date.now()) / 60000);
-        const when = next.time ? (mins > 0 && mins < 600 ? `in ${mins >= 60 ? Math.floor(mins / 60) + 'h ' : ''}${mins % 60}m` : hhmm(next.time)) : 'time TBD';
+        // A match with no time yet only has a placeholder date for sorting
+        // (timeSet false): "time TBD", not a made-up 10:06 AM (2026-12-11).
+        const nt = next.g.timeSet === false && !tms(next.n && next.n.time) ? 0 : next.time;
+        const mins = Math.round((nt - Date.now()) / 60000);
+        const when = nt ? (mins > 0 && mins < 600 ? `in ${mins >= 60 ? Math.floor(mins / 60) + 'h ' : ''}${mins % 60}m` : hhmm(nt)) : 'time TBD';
         // The next match opens its game page: countdown, and the YouTube
         // player when a stream was made ahead (2026-10-17, Eric: "if they
         // click play on it it does the thing where it counts down").
@@ -915,7 +918,7 @@ function renderV2() {
             ${stream ? '<div class="v2-play">▶</div>' : ''}
             <div style="flex:1;min-width:0"><div class="v2-lbl" style="color:var(--accent)">Next match${stream ? ' · watch here' : ''}</div>
             <div style="font-weight:700">${escH([next.n ? v2MatchTitle(next.n) : '', 'vs ' + (next.g.opponent || 'TBD')].filter(Boolean).join(' · '))}</div>
-            <div class="v2-sub">${escH([next.time ? hhmm(next.time) : '', next.g.court ? v2Court(next.g.court) : ''].filter(Boolean).join(' · '))}</div></div>
+            <div class="v2-sub">${escH([nt ? hhmm(nt) : '', next.g.court ? v2Court(next.g.court) : ''].filter(Boolean).join(' · '))}</div></div>
             <div class="v2-res" style="color:var(--accent)">${escH(when)}</div></a>`;
     }
     if (done.length || myRow) {
