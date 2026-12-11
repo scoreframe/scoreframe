@@ -720,6 +720,7 @@ function v2Result(g) {
 function v2BracketName(ev, phase) {
     const c = ((ev && ev.bracketNames) || {})[phase];
     if (typeof c === 'string' && c.trim()) return c.trim();
+    if (phase === 'place') return 'Placement';   // a printed sheet's placement matches (2026-12-11)
     if (ev && ev.bracketOnly) return phase === 'gold' ? '' : 'Consolation';
     return phase === 'gold' ? 'Gold' : 'Silver';
 }
@@ -1038,13 +1039,13 @@ function v2Pools(standings, us) {
 // shown on the fan page"). Same layout as the coach's screen in the app.
 function v2Bracket(us) {
     let h = '';
-    for (const phase of ['gold', 'silver']) {
+    for (const phase of ['gold', 'silver', 'place']) {
         const list = V.nodes.filter(n => n.phase === phase);
         if (!list.length) continue;
         // 2026-10-03 — name the champion once the final is played.
         const top = Math.max(...list.map(n => n.round || 0));
         const fins = list.filter(n => (n.round || 0) === top);
-        if (fins.length === 1 && fins[0].status === 'completed') {
+        if (phase !== 'place' && fins.length === 1 && fins[0].status === 'completed') {
             const f = fins[0], sets = f.sets || [];
             let win = null;
             if (v2IsScore()) { const x = sets[0]; if (x) win = (x.a || 0) > (x.b || 0) ? 'a' : (x.b || 0) > (x.a || 0) ? 'b' : f.winner || null; }
@@ -1052,7 +1053,8 @@ function v2Bracket(us) {
             const sd = win ? v2Side(f, win === 'a') : null;
             if (sd && sd.id) h += `<div class="v2-card" style="border:1px solid #FFC800;background:rgba(255,200,0,.12);font-weight:700;color:#FFC800">🏆 ${escH(phase === 'gold' && !(V.ev.bracketNames || {}).gold ? 'Champion' : v2BracketName(V.ev, phase) + ' champion')}: ${escH(sd.text)}</div>`;
         }
-        h += `<div class="v2-card"><div class="v2-lbl">${escH(v2BracketName(V.ev, phase) ? v2BracketName(V.ev, phase) + ' bracket' : 'Bracket')}</div>`
+        const heading = phase === 'place' ? v2BracketName(V.ev, phase) + ' matches' : v2BracketName(V.ev, phase) ? v2BracketName(V.ev, phase) + ' bracket' : 'Bracket';
+        h += `<div class="v2-card"><div class="v2-lbl">${escH(heading)}</div>`
           + `<div class="br-scroll">${v2DrawBracket(list, us, phase)}</div></div>`;
     }
     return (h || `<div class="v2-card v2-sub">No bracket yet.</div>`) + (V.ev.bracketOnly ? '' : `<div class="v2-sub">? = projected from the standings so far.</div>`);
@@ -1095,7 +1097,8 @@ function v2DrawBracket(list, us, phase) {
         const k = total - ci - 1;
         const base = k === 0 ? 'FINAL' : k === 1 ? 'SEMIFINALS' : k === 2 ? 'QUARTERFINALS' : `ROUND ${ci + 1}`;
         const bn = phase === 'gold' && !(V.ev.bracketNames || {}).gold ? '' : v2BracketName(V.ev, phase).toUpperCase();
-        const title = escH(bn ? bn + ' ' + base : base);
+        // Placement matches aren't rounds of one bracket: each card has its name.
+        const title = phase === 'place' ? '' : escH(bn ? bn + ' ' + base : base);
         cards += `<div class="br-rt" style="left:${ci * (W + CG)}px">${title}</div>`;
         col.forEach(n => {
             const x = ci * (W + CG), top = y.get(n.id);
