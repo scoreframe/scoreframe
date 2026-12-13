@@ -178,6 +178,8 @@ html, body {
     letter-spacing: 0.04em;
 }
 
+.rescue-banner{margin:0 auto 12px;max-width:960px;padding:12px 14px;border-radius:12px;font-size:14.5px;line-height:1.45;background:rgba(217,140,0,0.16);color:var(--text-primary, inherit);border:1px solid rgba(217,140,0,0.45)}
+.rescue-banner[data-state=up]{background:rgba(78,156,232,0.14);border-color:rgba(78,156,232,0.45)}
 /* Playlist controls — shown below the iframe when a game has 2+ streams.
    Lets viewers manually jump to the next stream and toggles auto-advance
    on YouTube end-of-video events. */
@@ -1017,6 +1019,9 @@ window.sfClubOffline = function (t) {
         <a id="heroEventBack" href="#" style="display:none;width:fit-content;margin:12px auto 0;padding:7px 14px;border:1px solid var(--accent);border-radius:999px;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;">← Back to tournament page</a>
     </div>
 
+    <!-- Stream rescue (2026-12-13): the camera switched from a struggling
+         live stream to recording; the rest of the game is posted here. -->
+    <div id="rescueBanner" class="rescue-banner" role="status" style="display:none;"></div>
     <!-- Player stage -->
     <div class="stage">
         <div id="playerSlot"></div>
@@ -2370,6 +2375,8 @@ function renderGame(hub, game) {
     }
     const streams = baseStreams;
     annotateStreamNames(streams);
+    renderRescueBanner(game, streams);
+    watchRescue(hub, game, streams);
 
     // Build the embeddable playlist. Order: YouTube first, then Twitch, then
     // any other embeddable streams. Non-embeddable links don't go in the
@@ -3031,6 +3038,48 @@ function streamDefaultName(s) {
     if (s.broadcastId || s.endedAt || s.gameId) return 'Live stream';
     return 'Video';
 }
+// Stream rescue (Eric 2026-12-13): the camera's live stream struggled and it
+// switched to recording. game.streamRescue = {at, name}; the recording is
+// uploaded after End Game as a stream named `name`. Three states: recording
+// (game still on), uploading (game over, video not here yet), posted (no banner,
+// the video is in the list).
+function renderRescueBanner(game, streams) {
+    const el = document.getElementById('rescueBanner');
+    if (!el) return;
+    const r = game && game.streamRescue;
+    const name = r && String(r.name || '').trim();
+    const posted = r && (streams || []).some(s => s && String(s.name || '').trim() === name && (s.startedAt || 0) >= (r.at || 0) - 60000);
+    if (!r || !r.at || posted) { el.style.display = 'none'; return; }
+    const over = game.status === 'completed' || game.status === 'final';
+    const b = document.createElement('b'), t = document.createElement('span');
+    if (over) {
+        el.dataset.state = 'up';
+        b.textContent = 'The rest of the game is uploading.';
+        t.textContent = ' It will appear here, after the live stream.';
+    } else {
+        el.dataset.state = 'wait';
+        b.textContent = 'Live video stopped: connection trouble at the gym.';
+        t.textContent = ' The rest of the game is being recorded and will be posted here after the match. The score is still live.';
+    }
+    el.replaceChildren(b, t);
+    el.style.display = '';
+}
+
+// While the game is live, keep the banner current without a reload.
+let rescueWatched = false;
+function watchRescue(hub, game, streams) {
+    if (rescueWatched || !hub || !hub.teamId || !game || !game.id) return;
+    if ((game.status || '') !== 'live') return;
+    rescueWatched = true;
+    try {
+        onSnapshot(doc(db, 'teams', hub.teamId, 'games', game.id), (snap) => {
+            if (!snap.exists()) return;
+            const g = snap.data();
+            renderRescueBanner({ ...game, streamRescue: g.streamRescue, status: g.status }, g.streams || streams);
+        }, () => {});
+    } catch (_) {}
+}
+
 function annotateStreamNames(streams) {
     const list = (streams || []).filter(Boolean);
     const unnamed = list.filter(s => !String(s.name || '').trim());
