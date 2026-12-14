@@ -2280,7 +2280,24 @@ function sfMatchupTitle(home, away, sport) {
     return sfAwayFirst(sport) ? `${away} @ ${home}` : `${home} vs ${away}`;
 }
 
+// One team, one side. Every "which side is us" check on this page goes by team id,
+// but some saved games carry this team's id on BOTH sides (an app bug, fixed
+// 2026-12-14: Dagmar's away win read "LOST 0-2" and 14 older games on 5 teams look
+// the same). Then the names decide which side is really ours; the other side's id
+// is dropped from this copy so every reader agrees. Same names on both sides
+// (a scrimmage) stays as it is.
+function oneTeamOneSide(game, teamId, teamName) {
+    if (!game || !teamId || game.homeTeamId !== teamId || game.awayTeamId !== teamId) return game;
+    const n = String(teamName || '').trim().toLowerCase();
+    const h = String(game.homeTeam || '').trim().toLowerCase();
+    const a = String(game.awayTeam || '').trim().toLowerCase();
+    if (n && a === n && h !== n) game.homeTeamId = null;
+    else if (n && h === n && a !== n) game.awayTeamId = null;
+    return game;
+}
+
 function renderGame(hub, game) {
+    oneTeamOneSide(game, hub && hub.teamId, hub && hub.teamName);
     // Stash for the shareable game-card renderer (window.shareGameCard).
     // A score typed in without recording ("Missed it? Enter the score") saves
     // the opponent but not the two names; the page read "Away" (Eric
@@ -3204,7 +3221,7 @@ async function renderMoreFromTeam(hub, game) {
     let docs;
     try {
         const snap = await getDocs(collection(db, 'teams', hub.teamId, 'games'));
-        docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        docs = snap.docs.map(d => oneTeamOneSide({ id: d.id, ...d.data() }, hub.teamId, hub.teamName));
     } catch (e) { return; }
     const now = Date.now();
     const others = docs.filter(g => {
