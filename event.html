@@ -471,11 +471,30 @@ async function loadEvent() {
         $('heroTitle').textContent = 'Missing event link';
         return;
     }
+/** Is this team the AWAY side of its own game? One team plays one side: an away
+ *  game has no homeTeamId (an iPhone tournament match now starts us away), and a
+ *  record with our id on BOTH sides (2026-12-13) goes by homeAway, then the names.
+ *  Same rule as the server's weAreAwayIn. */
+function weAreAwayIn(g, tid) {
+    if (!tid) return false;
+    const h = g.homeTeamId || null, a = g.awayTeamId || null;
+    if (a === tid && h !== tid) return true;
+    if (h === tid && a !== tid) return false;
+    const ha = String(g.homeAway || '').toLowerCase();
+    if (ha === 'away') return true;
+    if (ha === 'home') return false;
+    const n = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    let nm = ''; try { nm = (V.team && ((V.team.profile || {}).name || V.team.name || V.team.teamName)) || ''; } catch (_) {}
+    const us = n(nm);
+    if (us && n(g.awayTeam) === us && n(g.homeTeam) !== us) return true;
+    if (us && n(g.homeTeam) === us && n(g.awayTeam) !== us) return false;
+    return !!h && h !== tid;
+}
 /** [ours, theirs] for THIS team. A game where the team is the AWAY side
  *  (awayTeamId) was read from the home side, so a loss counted as a win
  *  (CT Bulldogs at CST Wildcats, 2026-09-28). */
 function ourTheir(g, tid) {
-    const away = !!tid && g.awayTeamId === tid && g.homeTeamId !== tid;
+    const away = weAreAwayIn(g, tid);
     const h = g.homeScore || 0, a = g.awayScore || 0;
     return away ? [a, h] : [h, a];
 }
@@ -692,7 +711,7 @@ function v2Resolved(id) { return ((V.ev?.computed || {}).resolved || []).find(r 
 function v2Sets(g) {
     const st = g.sportSpecificStats || {};
     const h = st.homeScoreBySet || [], a = st.awayScoreBySet || [];
-    const weHome = !g.homeTeamId || g.homeTeamId === V.teamId;
+    const weHome = !weAreAwayIn(g, V.teamId);
     return h.map((x, i) => weHome ? [x, a[i] || 0] : [a[i] || 0, x]).filter(([x, y]) => x || y);
 }
 // "sets" (volleyball) or "score" (every other sport: one final score).
@@ -710,7 +729,7 @@ function v2Result(g) {
     const sets = v2Sets(g);
     let w, l;
     if (sets.length) { w = sets.filter(s => s[0] > s[1]).length; l = sets.filter(s => s[1] > s[0]).length; }
-    else { const weHome = !g.homeTeamId || g.homeTeamId === V.teamId; w = weHome ? g.homeScore || 0 : g.awayScore || 0; l = weHome ? g.awayScore || 0 : g.homeScore || 0; }
+    else { const weHome = !weAreAwayIn(g, V.teamId); w = weHome ? g.homeScore || 0 : g.awayScore || 0; l = weHome ? g.awayScore || 0 : g.homeScore || 0; }
     return { w, l, sets };
 }
 // "Court 3" for a bare number; an imported AES name ("HOMESTEAD HS Ct 2") as is.
@@ -1006,7 +1025,7 @@ function v2OursForm(gameId) {
         const u = [], t = [];
         for (let i = 0; i < sets; i++) { const x = val('u', i), y = val('t', i); if (Number.isFinite(x) && Number.isFinite(y) && (x || y || score)) { u.push(x); t.push(y); } }
         if (!u.length) { msg.textContent = score ? 'Enter the final score.' : 'Enter at least one set.'; return; }
-        const home = !g.homeTeamId || g.homeTeamId === V.teamId;
+        const home = !weAreAwayIn(g, V.teamId);
         const hs = home ? u : t, as = home ? t : u;
         const won = (a, b) => a.filter((x, i) => x > b[i]).length;
         const now = Date.now();
