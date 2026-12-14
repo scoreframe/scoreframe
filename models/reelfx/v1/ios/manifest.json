@@ -1,0 +1,24 @@
+{
+ "files": [
+  {
+   "path": "YoloxNano.mlmodelc/analytics/coremldata.bin",
+   "bytes": 243
+  },
+  {
+   "path": "YoloxNano.mlmodelc/coremldata.bin",
+   "bytes": 439
+  },
+  {
+   "path": "YoloxNano.mlmodelc/metadata.json",
+   "bytes": 1969
+  },
+  {
+   "path": "YoloxNano.mlmodelc/model.mil",
+   "bytes": 208629
+  },
+  {
+   "path": "YoloxNano.mlmodelc/weights/weight.bin",
+   "bytes": 3674688
+  }
+ ]
+}
