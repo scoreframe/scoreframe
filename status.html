@@ -344,33 +344,33 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">14 Dec 2026 · Play 1.1.2056 in review · iOS 1.2.442 (940) in App Store review · testers 1.1.2063</span>
+    <span class="stamp">15 Dec 2026 · Play 1.1.2069 in review · iOS 1.2.443 (941) in App Store review · calendar notifications on</span>
   </div>
   <p class="lede">
-    <strong>Today:</strong> one team, one side. Dagmar's away win was saved as a loss because her team ended up on both sides of the record: the camera kept the scoring phone's team ids one side at a time, and an older Android scoring phone copies the camera's team onto its empty side. Both apps now keep the team on the side it really plays (the side the scoring phone named, else the side its name is on, else the schedule's side). Tested end to end on an iPhone simulator and an Android emulator with a fake old scoring phone. The same "no home id means we're home" mistake was in the tournament recap email and the event page; both fixed and live.
+    <strong>Today:</strong> both apps went to the stores with Team calendar. A team can link the Google calendar it already keeps; ScoreFrame matches it with the schedule, checks it every 15 minutes and changes nothing until an owner or manager accepts. Calendar notifications are on for everyone. The iPhone side was run end to end on your SE first. The ball-model retrain didn't beat the current model, so nothing changed there and ball work is paused.
   </p>
 
   <h2>Where the code is</h2>
   <div class="channels">
     <div class="ch">
       <span class="ch-name">Play production</span>
-      <span class="ch-ver">1.1.2056</span>
-      <span class="ch-note">in Google's review (sent 13 Dec); 1.1.2051 live until then</span>
+      <span class="ch-ver">1.1.2069</span>
+      <span class="ch-note">in Google's review (sent 15 Dec); 1.1.2056 live until then</span>
     </div>
     <div class="ch">
       <span class="ch-name">App Store</span>
-      <span class="ch-ver">1.2.442</span>
-      <span class="ch-note">build 940 in review (sent 13 Dec, released on approval)</span>
+      <span class="ch-ver">1.2.443</span>
+      <span class="ch-note">build 941 in review (sent 15 Dec, released on approval); 1.2.442 live</span>
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2064</span>
-      <span class="ch-note">2064: Labs ball trail from the indoor volleyball model, on the phone; 2063: one team, one side</span>
+      <span class="ch-ver">1.1.2069</span>
+      <span class="ch-note">the same build that went to Play</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">committed</span>
-      <span class="ch-note">one team, one side (7c849a7f) on your SE as a Release build; not on TestFlight</span>
+      <span class="ch-ver">1.2.443 (941)</span>
+      <span class="ch-note">on your SE (Release) and in App Store review</span>
     </div>
   </div>
 
@@ -416,6 +416,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Team calendar to the stores (15 Dec)</span>
+        <span class="chip">Play 1.1.2069 · App Store 1.2.443</span>
+      </div>
+      <p class="item-body">Link a team's Google calendar from its Schedule; every match, new entry and change waits for an owner or manager, new games come in set up (opponent, home or away, a meet's schools), and families get one email for what's accepted. Tested on your SE with a throwaway team (link, review, meet setup, save, check, unlink) and look-only on ONW; the schedule email's button opens ONW at Games. Calendar notifications are on for everyone. Also in these builds: one team, one side, and the schedule links. Next: highlight reel extras, one switch each in You › Experimental plus an on/off per team at End Game (mockup first).</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Ball trail from the indoor volleyball model (14 Dec, evening)</span>
