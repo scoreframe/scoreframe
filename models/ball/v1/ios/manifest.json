@@ -1,0 +1,24 @@
+{
+ "files": [
+  {
+   "path": "VballNet.mlmodelc/coremldata.bin",
+   "bytes": 502
+  },
+  {
+   "path": "VballNet.mlmodelc/metadata.json",
+   "bytes": 2150
+  },
+  {
+   "path": "VballNet.mlmodelc/model.mil",
+   "bytes": 72881
+  },
+  {
+   "path": "VballNet.mlmodelc/weights/weight.bin",
+   "bytes": 979456
+  },
+  {
+   "path": "VballNet.mlmodelc/analytics/coremldata.bin",
+   "bytes": 243
+  }
+ ]
+}
