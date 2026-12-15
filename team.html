@@ -5670,13 +5670,19 @@ function tpSpy(){
   }
 }
 /* 2026-11-30 — ?section=roster (the apps' Team tab: Roster and My player on a team you
-   follow) opens the page at that section once it has loaded, below the sticky chips. */
+   follow) opens the page at that section once it has loaded, below the sticky chips.
+   2026-12-14 — ?section=schedule (schedule emails' "See the schedule"): the games, or the
+   practices when no game is coming up. */
 (function(){
-  var want={roster:'rosterSection',games:'scheduleRailSection',results:'resultsSection'}[new URLSearchParams(location.search).get('section')||''];
+  var want={roster:['rosterSection'],games:['scheduleRailSection'],results:['resultsSection'],
+    schedule:['scheduleRailSection','practicesSection']}[new URLSearchParams(location.search).get('section')||''];
   if(!want) return;
+  var shown=function(id){var e=document.getElementById(id);return e&&e.style.display!=='none'&&e.offsetParent!==null?e:null;};
   var tries=0, t=setInterval(function(){
-    var el=document.getElementById(want);
-    if(el&&el.style.display!=='none'&&el.offsetParent!==null){
+    var el=null; for(var i=0;i<want.length&&!el;i++) el=shown(want[i]);
+    // The games list comes in with the page; practices load after it. Give the first choice a few tries.
+    if(el&&el.id!==want[0]&&tries<6){ tries++; return; }
+    if(el){
       clearInterval(t);
       setTimeout(function(){
         var nav=document.getElementById('tpChips'), h=nav&&nav.style.display!=='none'?nav.offsetHeight:0;
