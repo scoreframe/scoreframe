@@ -344,10 +344,10 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">16 Dec 2026 · Android testers 1.1.2075 · iOS 946 built · Play 1.1.2071 + App Store 1.2.443 (942) in review</span>
+    <span class="stamp">17 Dec 2026 · Android testers 1.1.2075 · iOS 946 on your SE · Play 1.1.2071 + App Store 1.2.443 (942) in review</span>
   </div>
   <p class="lede">
-    <strong>Tonight:</strong> The end of a game is less crowded, as you picked on the mockup. The game page has one Wrap-up line where the Review and Wrap-up cards were; tap it for what's working, what's left (Review the game, YouTube, the summary) and what's done. A played game's Edit button now says "▶ Videos & more" with the number of videos on this phone, and its sheet starts with them. A ring by the bell shows work in progress on any page and opens Activity (was Uploads). On Android, the end-game work and the uploads share one notification, then one "… is wrapped up". Android 1.1.2075 is on App Distribution; iPhone build 946 is built and waits for Xcode's first-launch setup. Earlier today: You › Experimental holds every reel extra, and Today lists everything still on today. Nothing went to the stores.
+    <strong>Tonight:</strong> The end of a game is less crowded, as you picked on the mockup. The game page has one Wrap-up line where the Review and Wrap-up cards were; tap it for what's working, what's left (Review the game, YouTube, the summary) and what's done. A played game's Edit button now says "▶ Videos & more" with the number of videos on this phone, and its sheet starts with them. A ring by the bell shows work in progress on any page and opens Activity (was Uploads). On Android, the end-game work and the uploads share one notification, then one "… is wrapped up". Android 1.1.2075 is on App Distribution; iPhone build 946 is on your SE (17 Dec) and shows the same Videos &amp; more button and sheet. Earlier today: You › Experimental holds every reel extra, and Today lists everything still on today. Nothing went to the stores.
   </p>
 
   <h2>Where the code is</h2>
@@ -370,20 +370,12 @@ onAuthStateChanged(auth, async (user) => {
     <div class="ch">
       <span class="ch-name">iOS next build</span>
       <span class="ch-ver">1.2.443 (946)</span>
-      <span class="ch-note">Release built; not on your SE until Xcode's first-launch setup is done</span>
+      <span class="ch-note">Release on your SE since 17 Dec; Videos &amp; more checked there</span>
     </div>
   </div>
 
   <h2>Needs you</h2>
   <div class="items">
-    <div class="item">
-      <div class="item-head">
-        <span class="item-title">Finish Xcode 27.3's setup</span>
-        <span class="chip">one command</span>
-      </div>
-      <p class="item-body">Run <code>sudo xcodebuild -runFirstLaunch</code> in a terminal (it asks for your Mac password). Until then Xcode can't see your SE (and the iPhone simulator is off), so iPhone build 946 (the Wrap-up line, Videos &amp; more, Experimental reel extras, Today shows the whole day) can't go on it.</p>
-    </div>
-
     <div class="item">
       <div class="item-head">
         <span class="item-title">Cold-email domain</span>
