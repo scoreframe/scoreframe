@@ -344,10 +344,10 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">16 Dec 2026 · Android testers 1.1.2073 · iOS 944 built · Play 1.1.2071 + App Store 1.2.443 (942) in review</span>
+    <span class="stamp">16 Dec 2026 · Android testers 1.1.2074 · iOS 945 built · Play 1.1.2071 + App Store 1.2.443 (942) in review</span>
   </div>
   <p class="lede">
-    <strong>Today:</strong> You › Experimental now holds every reel extra: Circle my player and Ball trail under Highlight reels, Follow the Ball under While you film (both left the hidden Labs page; your switches carry over). End Game shows a switch for each extra that's on, and that team's next game remembers it. Today also lists everything still on today (pictures and practice both). Android 1.1.2073 is on App Distribution; iPhone build 944 is built but waits for Xcode's first-launch setup before it can go on your SE. Nothing went to the stores.
+    <strong>Tonight:</strong> The end of a game is less crowded, as you picked on the mockup. The game page has one Wrap-up line where the Review and Wrap-up cards were; tap it for what's working, what's left (Review the game, YouTube, the summary) and what's done. "Videos on this phone" opens Edit right at the videos. A ring by the bell shows work in progress on any page and opens Activity (was Uploads). On Android, the end-game work and the uploads share one notification, then one "… is wrapped up". Android 1.1.2074 is on App Distribution; iPhone build 945 is built and waits for Xcode's first-launch setup. Earlier today: You › Experimental holds every reel extra, and Today lists everything still on today. Nothing went to the stores.
   </p>
 
   <h2>Where the code is</h2>
@@ -364,13 +364,13 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2073</span>
-      <span class="ch-note">Experimental reel extras + Today shows the whole day; not for the stores</span>
+      <span class="ch-ver">1.1.2074</span>
+      <span class="ch-note">one Wrap-up line, Activity ring, one notification; not for the stores</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">1.2.443 (944)</span>
-      <span class="ch-note">Release archive built; not on your SE until Xcode's first-launch setup is done</span>
+      <span class="ch-ver">1.2.443 (945)</span>
+      <span class="ch-note">Release built; not on your SE until Xcode's first-launch setup is done</span>
     </div>
   </div>
 
@@ -381,7 +381,7 @@ onAuthStateChanged(auth, async (user) => {
         <span class="item-title">Finish Xcode 27.3's setup</span>
         <span class="chip">one command</span>
       </div>
-      <p class="item-body">Run <code>sudo xcodebuild -runFirstLaunch</code> in a terminal (it asks for your Mac password). Until then Xcode can't see your SE, so iPhone build 944 (Experimental reel extras, Today shows the whole day) can't go on it.</p>
+      <p class="item-body">Run <code>sudo xcodebuild -runFirstLaunch</code> in a terminal (it asks for your Mac password). Until then Xcode can't see your SE (and the iPhone simulator is off), so iPhone build 945 (the Wrap-up line, Experimental reel extras, Today shows the whole day) can't go on it.</p>
     </div>
 
     <div class="item">
@@ -423,6 +423,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">End of a game, less crowded (16 Dec)</span>
+        <span class="chip">Android 1.1.2074 · iOS 945</span>
+      </div>
+      <p class="item-body">Your four picks from the mockup. One Wrap-up line under GAME (a ring while reels build, then "N to do", then "All wrapped up"); tap it for Working on it / To do / Done, with Review the game as a to-do that gets a ✓ after Finish review. "Videos on this phone · N" opens Edit at the videos, and Edit has "Review the game" too. A ring by the bell opens Activity. Android shows one notification for all the work, then "… is wrapped up"; failed uploads keep their own. Checked on the A51 on two games (look only). Not seen yet: the ring and the notification during a real End Game.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Experimental holds every reel extra (16 Dec)</span>
