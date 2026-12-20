@@ -344,10 +344,13 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">17 Dec 2026 · Android testers 1.1.2075 · iOS 946 on your SE · Play 1.1.2071 + App Store 1.2.443 (942) in review</span>
+    <span class="stamp">20 Dec 2026 · Android testers 1.1.2075 · iOS 947 on your SE · Play 1.1.2071 + App Store 1.2.443 (942) live</span>
   </div>
   <p class="lede">
-    <strong>Tonight:</strong> The end of a game is less crowded, as you picked on the mockup. The game page has one Wrap-up line where the Review and Wrap-up cards were; tap it for what's working, what's left (Review the game, YouTube, the summary) and what's done. A played game's Edit button now says "▶ Videos & more" with the number of videos on this phone, and its sheet starts with them. A ring by the bell shows work in progress on any page and opens Activity (was Uploads). On Android, the end-game work and the uploads share one notification, then one "… is wrapped up". Android 1.1.2075 is on App Distribution; iPhone build 946 is on your SE (17 Dec) and shows the same Videos &amp; more button and sheet. Earlier today: You › Experimental holds every reel extra, and Today lists everything still on today. Nothing went to the stores.
+    <strong>20 Dec:</strong> The App Store version crashed once on someone's iPhone when two cloud syncs started at the same moment. iOS 947 fixes that and is on your SE. Yesterday's Android crash email was one freeze on a budget Motorola, caused by the phone being slow, so no fix there.
+  </p>
+  <p class="lede">
+    <strong>16 Dec:</strong> The end of a game is less crowded, as you picked on the mockup. The game page has one Wrap-up line where the Review and Wrap-up cards were; tap it for what's working, what's left (Review the game, YouTube, the summary) and what's done. A played game's Edit button now says "▶ Videos & more" with the number of videos on this phone, and its sheet starts with them. A ring by the bell shows work in progress on any page and opens Activity (was Uploads). On Android, the end-game work and the uploads share one notification, then one "… is wrapped up". Android 1.1.2075 is on App Distribution; iPhone build 946 is on your SE (17 Dec) and shows the same Videos &amp; more button and sheet. Earlier today: You › Experimental holds every reel extra, and Today lists everything still on today. Nothing went to the stores.
   </p>
 
   <h2>Where the code is</h2>
@@ -369,8 +372,8 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">1.2.443 (946)</span>
-      <span class="ch-note">Release on your SE since 17 Dec; Videos &amp; more checked there</span>
+      <span class="ch-ver">1.2.443 (947)</span>
+      <span class="ch-note">Release on your SE since 20 Dec: 946 plus the sync crash fix</span>
     </div>
   </div>
 
@@ -415,6 +418,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">iPhone sync crash fixed (20 Dec)</span>
+        <span class="chip">iOS 947</span>
+      </div>
+      <p class="item-body">App Store 1.2.443 crashed once on an iPhone 17 Pro: two cloud syncs started together and both edited the same list. The start of a sync is now locked so only one gets in. On your SE; goes to the App Store with the next submit.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">End of a game, less crowded (16 Dec)</span>
