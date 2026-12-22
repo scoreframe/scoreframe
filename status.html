@@ -344,8 +344,11 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">20 Dec 2026 · Android testers 1.1.2075 · iOS 947 on your SE · Play 1.1.2071 + App Store 1.2.443 (942) live</span>
+    <span class="stamp">21 Dec 2026 · Android testers 1.1.2076 · iOS 948 on your SE · Play 1.1.2071 + App Store 1.2.443 (942) live</span>
   </div>
+  <p class="lede">
+    <strong>21 Dec:</strong> I went through the whole in-game flow. The mockups for a simpler one are on the "Simpler game day" canvas and wait for your pick. The bugs found on the way are fixed in Android 1.1.2076 and iOS 948: reels that could disappear while updating, a last play that missed the game and its reel, a finished game coming back as "in progress", games in several takes opening the wrong video, and iPhone messages that never showed while filming sideways.
+  </p>
   <p class="lede">
     <strong>20 Dec:</strong> The App Store version crashed once on someone's iPhone when two cloud syncs started at the same moment. iOS 947 fixes that and is on your SE. Yesterday's Android crash email was one freeze on a budget Motorola, caused by the phone being slow, so no fix there.
   </p>
@@ -367,13 +370,13 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2075</span>
-      <span class="ch-note">one Wrap-up line, Videos &amp; more, Activity ring, one notification; not for the stores</span>
+      <span class="ch-ver">1.1.2076</span>
+      <span class="ch-note">highlight and reel fixes, on top of the Wrap-up line and Videos &amp; more; not in the stores</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">1.2.443 (947)</span>
-      <span class="ch-note">Release on your SE since 20 Dec: 946 plus the sync crash fix</span>
+      <span class="ch-ver">1.2.443 (948)</span>
+      <span class="ch-note">Release on your SE since 21 Dec: 947 plus the highlight, reel and message fixes</span>
     </div>
   </div>
 
@@ -418,6 +421,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Highlights and in-game fixes (21 Dec)</span>
+        <span class="chip">Android 1.1.2076 · iOS 948</span>
+      </div>
+      <p class="item-body">Updating a reel keeps the old one until the new one is saved. In Highlights only, a play right before End game now makes it into the game and the reel, and the finished game no longer comes back on Home as "in progress"; older games repair themselves when you open the review. Games recorded in several takes open the right video and can update their reels. iPhone shows its short messages while filming sideways, including recording and stream warnings. Tested on the Android emulator with made-up games; the iPhone reel fixes still need a real game.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">iPhone sync crash fixed (20 Dec)</span>
