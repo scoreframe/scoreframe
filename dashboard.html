@@ -376,6 +376,21 @@ window._declineFollowInvite = async function(teamId, btn) {
     }
 };
 /** A family match: rules allow exactly pending → confirmed|denied by the owning user. */
+// A follower asks to record a team's games (recorder.js): this game, any game, or not now. The same answer as in the app.
+window._answerRecord = async function(teamId, uid, allow, gameId, btn) {
+    if (!currentUser) return;
+    const row = btn.closest('.row');
+    row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    try {
+        await httpsCallable(functions, 'recorderApi')({ action: 'set', teamId, uid, allow, ...(allow === 'game' ? { gameId } : {}) });
+        loadDashboard();
+    } catch (e) {
+        console.error('answerRecord:', e);
+        row.querySelectorAll('button').forEach(b => { b.disabled = false; });
+        alert(e.message || 'Could not save that. Try again.');
+    }
+};
+
 window._decideMatch = async function(reqId, confirmed) {
     if (!currentUser) return;
     if (!confirmed && !window.confirm("We won't link them, and the other team won't be told anything. OK?")) return;
@@ -631,6 +646,22 @@ function render(invitations, followInvites, matchRequests, actions) {
     // Needs you: requests on teams you run, then invitations and family links for you.
     const needs = [];
     for (const a of actions.sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0))) {
+        if (a.type === 'record_request') {
+            const to = (allow) => `window._answerRecord('${esc(a.teamId)}','${esc(a.actionData || '')}','${allow}','${esc(a.gameId || '')}', this)`;
+            const when = a.gameDate ? ' · ' + day(a.gameDate, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+            needs.push(`<div class="banner b-info"><div class="txt"><span class="eb">Asks to record · ${esc(a.teamName || '')}</span>
+            <b>${esc(a.title || 'A follower asks to record')}</b>
+            <span class="s">${esc((a.message || '') + when)}. They'd record, stream and keep score. They can't change the roster, the schedule or past games.</span></div>
+            <div class="row">${a.gameId ? `<button type="button" class="btn primary sm" onclick="${to('game')}">Yes, this game</button>` : ''}
+            <button type="button" class="btn ${a.gameId ? 'ghost' : 'primary'} sm" onclick="${to('any')}">Yes, any game</button>
+            <button type="button" class="btn ghost sm" onclick="${to('decline')}">Not now</button></div></div>`);
+            continue;
+        }
+        if (a.type === 'calendar_review') {
+            needs.push(`<div class="banner b-info"><div class="txt"><span class="eb">Team calendar · ${esc(a.teamName || '')}</span>
+            <b>${esc(a.title || 'Calendar changes to review')}</b><span class="s">${esc(a.message || '')} Review them in the app, on the team's Schedule.</span></div></div>`);
+            continue;
+        }
         const label = a.type === 'player_claim' ? 'Family link request' : 'Follow request';
         needs.push(`<div class="banner b-info"><div class="txt"><span class="eb">${esc(label)} · ${esc(a.teamName || '')}</span>
             <b>${esc(a.message || a.title || '')}</b></div>

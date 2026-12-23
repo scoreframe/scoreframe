@@ -385,7 +385,7 @@ async function finishTeamYt() {
   try {
     const r = await call('teamYouTubeConnect', { state: teamYt.state, code: teamYt.code });
     box(`${esc(r.title)} is connected`, `<p style="margin:0;line-height:1.5;">${r.status === 'ready'
-      ? `Every live stream for ${esc(r.teamName || 'the team')} now goes to this channel, whoever records it.`
+      ? `Every live stream and saved game video for ${esc(r.teamName || 'the team')} now goes to this channel, whoever records it.`
       : `YouTube still has to turn on live streaming for this channel. That can take up to 24 hours after it's turned on at youtube.com/features. After that, every live stream for ${esc(r.teamName || 'the team')} goes here.`}</p>${back}`);
   } catch (e) { box('YouTube wasn\'t connected', `<p style="margin:0;line-height:1.5;">${esc(errText(e))}</p>${back}`); }
 }
