@@ -379,14 +379,16 @@ async function finishTeamYt() {
   const box = (title, body) => { $('main').innerHTML = `<div style="padding:40px 16px;box-sizing:border-box;width:100%;max-width:100vw;">
     <div class="card" style="box-sizing:border-box;width:100%;max-width:520px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere;">
     <h2 style="font-size:20px;font-weight:800;margin:0;">${title}</h2>${body}</div></div>`; };
-  const back = '<p class="muted" style="margin:0;line-height:1.5;">Go back to the ScoreFrame app. The team page there shows the channel.</p>';
+  const back = '<p class="muted" style="margin:0;line-height:1.5;">Go back to the ScoreFrame app. It shows the channel there.</p>';
   if (teamYt.error) { box('YouTube wasn\'t connected', `<p style="margin:0;line-height:1.5;">${teamYt.error === 'access_denied' ? 'Google\'s screen was closed before it finished. You can connect again from the team in ScoreFrame.' : esc('Google said: ' + teamYt.error)}</p>${back}`); return; }
   $('main').innerHTML = '<div class="loading">Connecting the team\'s YouTube channel…</div>';
   try {
     const r = await call('teamYouTubeConnect', { state: teamYt.state, code: teamYt.code });
+    // Changed from another channel: say so, in case the wrong one was picked in Google's list.
+    const changed = r.was ? `<p style="margin:0;line-height:1.5;"><strong>This is a change:</strong> it was ${esc(r.was)} before.${r.left ? ` ${r.left === 1 ? 'Another team of yours is' : r.left + ' other teams of yours are'} still on ${esc(r.was)}.` : ''} If you meant to pick ${esc(r.was)}, connect again from the app.</p>` : '';
     box(`${esc(r.title)} is connected`, `<p style="margin:0;line-height:1.5;">${r.status === 'ready'
       ? `Every live stream and saved game video for ${esc(r.teamName || 'the team')} now goes to this channel, whoever records it.`
-      : `YouTube still has to turn on live streaming for this channel. That can take up to 24 hours after it's turned on at youtube.com/features. After that, every live stream for ${esc(r.teamName || 'the team')} goes here.`}</p>${back}`);
+      : `YouTube still has to turn on live streaming for this channel. That can take up to 24 hours after it's turned on at youtube.com/features. After that, every live stream for ${esc(r.teamName || 'the team')} goes here.`}</p>${changed}${back}`);
   } catch (e) { box('YouTube wasn\'t connected', `<p style="margin:0;line-height:1.5;">${esc(errText(e))}</p>${back}`); }
 }
 function setUrl() {
