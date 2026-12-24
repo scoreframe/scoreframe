@@ -19,6 +19,16 @@
           {
             "/": "/event.html",
             "comment": "Event / tournament page — child games strip"
+          },
+          {
+            "/": "/score",
+            "?": { "code": "??????" },
+            "comment": "The camera phone's QR code — keep score in the app (1.2.425 and later)"
+          },
+          {
+            "/": "/take.html",
+            "?": { "c": "?*" },
+            "comment": "A coach's QR code — take over a game in the app"
           }
         ]
       }
