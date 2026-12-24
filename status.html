@@ -378,17 +378,17 @@ onAuthStateChanged(auth, async (user) => {
     <div class="ch">
       <span class="ch-name">App Store</span>
       <span class="ch-ver">1.2.445</span>
-      <span class="ch-note">build 951 in review (sent 22 Dec, released on approval); 1.2.443 live</span>
+      <span class="ch-note">live (build 951)</span>
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2084</span>
-      <span class="ch-note">your teams follow the YouTube channel in Settings; you're told when it stops working</span>
+      <span class="ch-ver">1.1.2086</span>
+      <span class="ch-note">a recording survives the app closing; Disconnect is told to the camera</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">1.2.446 (953)</span>
-      <span class="ch-note">Release on your SE since 23 Dec; same as Android 1.1.2084</span>
+      <span class="ch-ver">1.2.446 (955)</span>
+      <span class="ch-note">Release on your SE since 24 Dec; same as Android 1.1.2086</span>
     </div>
   </div>
 
@@ -400,6 +400,13 @@ onAuthStateChanged(auth, async (user) => {
         <span class="chip">before a game</span>
       </div>
       <p class="item-body">Your teams' YouTube channels all work again, checked 23 Dec: Carter Solo is on "Eric Bloomcamp" and the rest are on "ScoreFrame". A follower's stream to a real team channel hasn't been tried yet.</p>
+    </div>
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Say when to send this to the stores</span>
+        <span class="chip">your go</span>
+      </div>
+      <p class="item-body">Both store versions can still lose a recording if the app closes in the middle of it. The fix is in Android 1.1.2086 and iPhone 955.</p>
     </div>
     <div class="item">
       <div class="item-head">
@@ -440,6 +447,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Recordings survive the app closing, and the open bugs are fixed (24 Dec)</span>
+        <span class="chip">Android 1.1.2086 · iOS 955</span>
+      </div>
+      <p class="item-body">If ScoreFrame is closed in the middle of a recording (a crash, swiped away, a dead battery), the video is finished by itself the next time the app opens. It's back on its game with its ★ clips and tagged plays, and the camera says so. On iPhone, the next recording used to replace that video; it can't any more. Also on iPhone: leaving the app mid-recording keeps its ★ clips and plays, a full phone stops cleanly, and the scoring phone says when the camera phone is hot, low, offline or closed. The camera's QR code and a coach's hand-over code open the iPhone app. On both: Disconnect on the scoring phone clears the camera right away, messages speak again on each new recording, and Delete account asks about each team you own before the final question. Tested on emulators and simulators (including cutting the power); not yet in a real game.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">GO opens the scoreboard (22 Dec)</span>
@@ -617,7 +631,7 @@ onAuthStateChanged(auth, async (user) => {
         <span class="item-title">Not fixed yet</span>
         <span class="chip">open</span>
       </div>
-      <p class="item-body">A scorer's Disconnect isn't told to the camera, which shows Reconnecting… as if the link dropped (needs a message on both apps). Android shows Sharing failures as a toast (iPhone: a red line); Android Delete account deletes teams from the phone (iPhone: the server).</p>
+      <p class="item-body">Neither app has a licences page yet for the ball model's MIT licence; it sits next to the model on scoreframe.app. The stream-rescue question hasn't run on a real watch.</p>
     </div>
   </div>
 
