@@ -373,7 +373,7 @@ onAuthStateChanged(auth, async (user) => {
     <div class="ch">
       <span class="ch-name">Play production</span>
       <span class="ch-ver">1.1.2087</span>
-      <span class="ch-note">in Google's review (sent 24 Dec); 1.1.2081 live</span>
+      <span class="ch-note">live (approved 24 Dec)</span>
     </div>
     <div class="ch">
       <span class="ch-name">App Store</span>
@@ -382,8 +382,8 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2091</span>
-      <span class="ch-note">a natural announcer with player numbers; End game always on screen in Stats</span>
+      <span class="ch-ver">1.1.2092</span>
+      <span class="ch-note">Record doesn't freeze a slow phone; a natural announcer with player numbers; End game always on screen in Stats</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
@@ -447,6 +447,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Record no longer freezes on a slow phone (25 Dec)</span>
+        <span class="chip">Android 1.1.2092</span>
+      </div>
+      <p class="item-body">The 25 Dec crash email was one new customer with a budget phone. Tapping Record froze the camera for several seconds because the phone was slow to start its video. Nothing was lost: their 28-second clip was rescued and the next recording started normally. Now the score and buttons keep working while the video starts, and the app wakes the phone's video early so it's quick. The second freeze in that email was Android opening its keyboard. My test emulators no longer send crash reports (15 of 17 this week were theirs). Tried on an emulator made to act slow, not yet on a real slow phone.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">The announcer speaks in whole sentences (24 Dec, night)</span>
