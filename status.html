@@ -382,18 +382,25 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2087</span>
-      <span class="ch-note">a recording survives the app closing; Disconnect is told to the camera</span>
+      <span class="ch-ver">1.1.2088</span>
+      <span class="ch-note">a natural announcer that knows what to call each team, and no stutter</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">1.2.446 (956)</span>
-      <span class="ch-note">Release on your SE since 24 Dec; same as Android 1.1.2087</span>
+      <span class="ch-ver">1.2.447 (957)</span>
+      <span class="ch-note">Release on your SE since 24 Dec; same as Android 1.1.2088</span>
     </div>
   </div>
 
   <h2>Needs you</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Hear the new announcer on a real stream</span>
+        <span class="chip">Android 1.1.2088</span>
+      </div>
+      <p class="item-body">Stream a volleyball game with the announcer and Highlights on, then tag a kill, an ace and a block. The voice should run straight through each one.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">A short test stream by someone you let record</span>
@@ -440,6 +447,13 @@ onAuthStateChanged(auth, async (user) => {
 
   <h2>Built the last few days</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">The announcer speaks in whole sentences (24 Dec, night)</span>
+        <span class="chip">Android 1.1.2088 · iOS 957</span>
+      </div>
+      <p class="item-body">On the stream and on Game radio, in Puck's or Kore's voice, each with a button to hear it. Turning the announcer on asks what to call each team, with a best guess filled in: "ZZ Drake" becomes "Drake". The stutter is gone: on Android, saving a highlight restarted the microphone and cut the stream's sound twice. With no connection, a recorded backup voice calls the game. Also fixed: going live sent people two emails, one with nothing to tap; and on Android, streams to Twitch, a pasted YouTube key or a custom address had failed since August (one-tap YouTube was fine). Tested on an emulator and a simulator, not yet on a real stream.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Recordings survive the app closing, and the open bugs are fixed (24 Dec)</span>
