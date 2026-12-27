@@ -344,7 +344,7 @@ onAuthStateChanged(auth, async (user) => {
   <div class="masthead">
     <h1>ScoreFrame — Dev Status</h1>
     <span class="rule"></span>
-    <span class="stamp">27 Dec 2026 · Play 1.1.2087 live, 1.1.2098 in review · App Store 1.2.446 live, 1.2.449 (965) in review · testers have 1.1.2099</span>
+    <span class="stamp">27 Dec 2026 · Play 1.1.2087 live, 1.1.2098 in review · App Store 1.2.446 live, 1.2.449 (965) in review · testers have 1.1.2100</span>
   </div>
   <p class="lede">
     <strong>23 Dec:</strong> <strong>Your teams now follow the channel in You › YouTube.</strong> Approve it once on Google's screen and every team with no channel uses it, including teams you add later. If you change the channel, the app asks whether to switch your teams too. Every team you own is listed there with its channel; tap one to change it, with no Google screen if you've already connected that channel. If Google ends a team's access again, you get one alert and one email. Someone you let record is asked to wait for you to reconnect, not to sign in to their own YouTube. Android 1.1.2084 is with testers and iPhone 953 is on your SE. Android 1.1.2081 is live on Google Play; iPhone 1.2.445 is still waiting for Apple.
@@ -382,13 +382,13 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch">
       <span class="ch-name">Android testers</span>
-      <span class="ch-ver">1.1.2099</span>
+      <span class="ch-ver">1.1.2100</span>
       <span class="ch-note">Clips, Review and reels for every sport; clip length by stat; the baseball scoreboard isn't stretched; At Bat credits the right batter</span>
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">1.2.449 (965)</span>
-      <span class="ch-note">On your SE: the same build that is in review</span>
+      <span class="ch-ver">1.2.450 (966)</span>
+      <span class="ch-note">On your SE: what is in review, plus the tournament day fixes</span>
     </div>
   </div>
 
@@ -446,6 +446,20 @@ onAuthStateChanged(auth, async (user) => {
         <span class="chip">Android 1.1.2098 · iOS 1.2.449 (965)</span>
       </div>
       <p class="item-body">Basketball, soccer, hockey, baseball, softball, football and lacrosse now have Review the game: say who it was, change the stat, leave a clip out of the reels, and the box score and game page follow. Highlights only makes reels in all of them. Clip length fits the play (free throw 6 seconds, goal or home run 20). In baseball and softball the scorebook already knows who, so there's nothing extra to tap. A touchdown, field goal or lacrosse goal gets a clip by itself and Review asks who. No new buttons on the scoring screens. <strong>Fixed on the way:</strong> on Android, results picked in the At Bat window went to the next batter (this is in the store version until the new one is approved); the simple baseball scoreboard was drawn almost twice as wide as it should be; Undo left clips behind; a double play left the runner on first. <strong>The blank "game 0–0" entries are solved too</strong> (1.1.2097): Android read a saved baseball scorebook as a game and made a new blank one each time. Tested with whole made-up games on emulators and simulators, not yet in a real game.</p>
+    </div>
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">A tournament from a photo runs in the sheet's order</span>
+        <span class="chip">Live for everyone · ~ times in Android 1.1.2100 · iOS 1.2.450 (966)</span>
+      </div>
+      <p class="item-body">The sheet's own match numbers, order and refs are kept, and the first match of the day gets the Start button. When a sheet only prints the first times, the rest are worked out from them and shown as "~9:40"; a time you set yourself is exact. Your January 3 tournament is corrected.</p>
+    </div>
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Tournament fan pages show our matches again</span>
+        <span class="chip">Fixed 27 Dec</span>
+      </div>
+      <p class="item-body">Since 14 December every tournament's fan page said "No matches yet", from a mistake of mine in the page. Fixed and checked on the live site.</p>
     </div>
     <div class="item">
       <div class="item-head">
