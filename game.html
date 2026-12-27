@@ -1529,6 +1529,14 @@ function matchupOut(opponent, homeAway) {
   return (String(homeAway || '').toLowerCase() === 'away' ? '@ ' : 'vs ') + opponent;
 }
 
+/** When the game is: a time worked out from the tournament's sheet reads "about 9:40 AM";
+ *  a match with no time yet shows its day only (its date is just for sorting). */
+function whenText(g) {
+    const d = Number(g.date);
+    if (g.status !== 'scheduled' || !d || (g.timeSet !== false && g.timeApprox !== true)) return formatDate(g.date);
+    const day = new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return day + (g.timeSet === false ? ', time TBD' : ', about ' + new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+}
 function formatDate(ts) {
     if (!ts) return '';
     const d = new Date(ts);
@@ -1894,7 +1902,7 @@ function renderUpcomingGame(hub, game) {
         // scheduled and triggers the diff email).
         metaBits.push('Date: TBD');
     } else if (game.date) {
-        metaBits.push(formatDate(game.date));
+        metaBits.push(whenText(game));
     }
     // Show the event name (league / tournament / "vs Cardinals" label)
     // here too — Eric called this out: the hero meta is the only place
@@ -2359,7 +2367,7 @@ function renderGame(hub, game) {
     }
 
     const metaBits = [];
-    if (game.date) metaBits.push(formatDate(game.date));
+    if (game.date) metaBits.push(whenText(game));
     if (game.location) metaBits.push(`📍 ${game.location}`);
     $('heroMeta').textContent = metaBits.join('  ·  ');
 
@@ -4984,7 +4992,7 @@ function setupPreStreamActions() {
 
 function renderMeta(game, sport) {
     const items = [];
-    if (game.date)        items.push({ k: 'Date',    v: formatDate(game.date) });
+    if (game.date)        items.push({ k: 'Date',    v: whenText(game) });
     if (game.location)    items.push({ k: 'Location', v: game.location });
     if (game.eventName)   items.push({ k: 'Event',   v: game.eventName });
     items.push({ k: 'Sport', v: sportName(sport) });

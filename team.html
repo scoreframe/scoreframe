@@ -4035,7 +4035,7 @@ function gameTime(g) {
     if (typeof g.date !== 'number' || g.timeSet === false) return '';
     const d = new Date(g.date);
     if (d.getHours() === 0 && d.getMinutes() === 0) return '';
-    return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    return (g.timeApprox === true ? '~' : '') + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 /** A location, with the "TBD" placeholder written out. */
 function placeName(g) {
