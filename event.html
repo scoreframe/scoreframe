@@ -466,11 +466,8 @@ function gameHeadline(g) {
     return 'Game';
 }
 
-async function loadEvent() {
-    if (!hubCode || !eventId) {
-        $('heroTitle').textContent = 'Missing event link';
-        return;
-    }
+// Top level on purpose: the tournament page below uses these too. From 12-14 to
+// 12-27 they sat inside loadEvent and every tournament showed "No matches yet".
 /** Is this team the AWAY side of its own game? One team plays one side: an away
  *  game has no homeTeamId (an iPhone tournament match now starts us away), and a
  *  record with our id on BOTH sides (2026-12-13) goes by homeAway, then the names.
@@ -498,6 +495,12 @@ function ourTheir(g, tid) {
     const h = g.homeScore || 0, a = g.awayScore || 0;
     return away ? [a, h] : [h, a];
 }
+
+async function loadEvent() {
+    if (!hubCode || !eventId) {
+        $('heroTitle').textContent = 'Missing event link';
+        return;
+    }
     let teamId = null;
     let team = null;
     try {
@@ -980,7 +983,9 @@ function renderV2() {
                 <div style="flex:1;min-width:0"><div style="font-weight:700">vs ${escH(g.opponent || 'TBD')}</div><div class="v2-sub">${escH(sub)}${watch ? ' · Watch' : ''}</div></div>
                 <div class="v2-res ${cls}">${escH(res)}</div></${tag}>${miss}`;
         }).join('') : `<div class="empty" style="padding:16px 0">No matches yet. They'll appear here as the day is set up.</div>`) + `</div>`;
-        const open = V.nodes.filter(n => !n.ours && n.phase === 'pool' && myPool && n.poolId === myPool.poolId && !(n.sets || []).length);
+        const order = (ev.computed || {}).order || {};   // the day's order (server)
+        const open = V.nodes.filter(n => !n.ours && n.phase === 'pool' && myPool && n.poolId === myPool.poolId && !(n.sets || []).length)
+            .sort((a, b) => (order[a.id] || 0) - (order[b.id] || 0));
         if (open.length) {
             h += `<div class="v2-card"><div class="v2-lbl">Know a score from another court?</div>` + open.map(n =>
                 `<div class="v2-row" style="border:none;padding:8px 0"><div style="flex:1">${escH((v2TeamName(n.a?.teamId) || '?') + ' vs ' + (v2TeamName(n.b?.teamId) || '?'))}<div class="v2-sub">${escH([n.label, n.court ? v2Court(n.court) : ''].filter(Boolean).join(' · '))}</div></div>
