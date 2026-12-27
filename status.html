@@ -387,13 +387,20 @@ onAuthStateChanged(auth, async (user) => {
     </div>
     <div class="ch">
       <span class="ch-name">iOS next build</span>
-      <span class="ch-ver">1.2.447 (961)</span>
-      <span class="ch-note">Release on your SE since 26 Dec; recording in 4K and going live work together</span>
+      <span class="ch-ver">1.2.447 (962)</span>
+      <span class="ch-note">Release on your SE since 26 Dec; streamed to YouTube from it; 4K recording and live work together; your teams show under YouTube</span>
     </div>
   </div>
 
   <h2>Needs you</h2>
   <div class="items">
+    <div class="item">
+      <div class="item-head">
+        <span class="item-title">Send both apps to the stores?</span>
+        <span class="chip">your go</span>
+      </div>
+      <p class="item-body">Android 1.1.2093 and iPhone 1.2.447 (962) are ready. The privacy page now names Google's voice service, as you approved.</p>
+    </div>
     <div class="item">
       <div class="item-head">
         <span class="item-title">Hear the new announcer on a real stream</span>
@@ -449,10 +456,17 @@ onAuthStateChanged(auth, async (user) => {
   <div class="items">
     <div class="item">
       <div class="item-head">
+        <span class="item-title">The iPhone streamed to YouTube, and two fixes came out of it (26 Dec)</span>
+        <span class="chip">iOS 962</span>
+      </div>
+      <p class="item-body">Two unlisted streams from your SE, recording in 4K with the announcer on: 1080p on YouTube at 30 frames a second, with a call after every point. <strong>Fixed:</strong> about two and a half minutes in, YouTube told the app it was getting no video while it was playing all of it, so the app reconnected and viewers lost about 3 seconds. The same thing interrupted six streams by three customers. The app now ignores that once YouTube has the stream. It didn't happen in the second test, so this one is proven by unit tests, not yet live. <strong>Also fixed:</strong> after Connect YouTube, the iPhone never learned which channel it was, so You › YouTube left out your teams. All 12 show now. Android has neither problem.</p>
+    </div>
+    <div class="item">
+      <div class="item-head">
         <span class="item-title">4K recording and going live work together on iPhone (26 Dec)</span>
         <span class="chip">iOS 961</span>
       </div>
-      <p class="item-body">A customer went live five times while recording in 4K, and four times the recording stopped within seconds. The stream went out in 4K too, and frames piled up until the phone ran out of memory. The stream is now the quality you picked, and only so many frames can wait. Sharpening no longer slows 4K down either: your SE records 29 to 30 frames a second, up from about 17. A 720p recording streamed at 60 fps is no longer cut off after 15 seconds, and an upright bowling stream shows the whole picture. Tested on your SE, streaming to the Mac. Not tried yet: YouTube itself with this build, and the customer's phone model. Android doesn't have this bug.</p>
+      <p class="item-body">A customer went live five times while recording in 4K, and four times the recording stopped within seconds. The stream went out in 4K too, and frames piled up until the phone ran out of memory. The stream is now the quality you picked, and only so many frames can wait. Sharpening no longer slows 4K down either: your SE records 29 to 30 frames a second, up from about 17. A 720p recording streamed at 60 fps is no longer cut off after 15 seconds, and an upright bowling stream shows the whole picture. Tested on your SE, streaming to the Mac and to YouTube. Not tried yet: the customer's phone model. Android doesn't have this bug.</p>
     </div>
     <div class="item">
       <div class="item-head">
