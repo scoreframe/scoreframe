@@ -1181,7 +1181,7 @@ window.sfClubOffline = function (t) {
 
 <div class="footer">
     Powered by <a href="https://scoreframe.app">ScoreFrame</a>
-    <span class="page-version">game.html v57</span>
+    <span class="page-version">game.html v58</span>
 </div>
 
 <script type="module">
@@ -4281,6 +4281,9 @@ function renderScoringSummary(hub, game, sport) {
         HOCKEY:     { label: 'Goals',         emoji: '🏒', verb: 'Goal' },
         VOLLEYBALL: { label: 'Scoring Plays', emoji: '🏐', verb: 'Point' },
         BASKETBALL: { label: 'Scoring Plays', emoji: '🏀', verb: 'Basket' },
+        // v58 (2026-12-27) — the full scorebook writes a row per hit.
+        BASEBALL:   { label: 'Hits',          emoji: '⚾', verb: 'Hit' },
+        SOFTBALL:   { label: 'Hits',          emoji: '🥎', verb: 'Hit' },
     };
     // eventType is stamped per play by the app. Soccer and hockey rows are all
     // goals, so a label there would just repeat the emoji — but a volleyball
@@ -4288,6 +4291,7 @@ function renderScoringSummary(hub, game, sport) {
     const EVENT_TYPE_LABEL = {
         KILLS: 'Kill', ACES: 'Ace',
         FTM: 'Free throw', '2PM': '2PT', '3PM': '3PT',
+        '1B': 'Single', '2B': 'Double', '3B': 'Triple', HR: 'Home run',
     };
     // v50 — non-scoring log entries. These carry a team and a clock and
     // deliberately NO player: Eric, "we can mark penalties and cards on the web
