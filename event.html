@@ -514,6 +514,14 @@ async function loadEvent() {
         team = teamSnap.exists() ? teamSnap.data() : null;
         if (window.sfClubOffline(team)) return;
     } catch (e) {
+        // A private team, or one this person doesn't follow: the team page's gate says so
+        // and offers sign in / ask to follow, the same hand-off game.html makes (2026-12-28).
+        if (e && e.code === 'permission-denied') {
+            const back = new URLSearchParams({ code: hubCode, from: 'event', event: eventId });
+            if (params.get('app')) back.set('app', params.get('app'));
+            location.replace('/team.html?' + back.toString());
+            return;
+        }
         console.error('Team lookup failed', e);
         $('heroTitle').textContent = 'Could not load team';
         return;

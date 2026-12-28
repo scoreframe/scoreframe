@@ -727,6 +727,10 @@ WIRE.people = (kind, id) => {
 
 // ── Support ───────────────────────────────────────────────────────────
 const TK = { open: 'Open', awaiting_customer: 'Waiting on them', response_received: 'They replied', in_progress: 'In progress', resolved: 'Resolved', closed: 'Closed' };
+// Files that came with an emailed reply. The links last an hour; reopen the ticket for new ones.
+const ticketFiles = (files) => (files || []).length ? `<div class="row" style="margin-top:8px">${files.map((f) => f.url
+  ? `<a class="btn" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a>`
+  : `<span class="sub">${esc(f.name)} (couldn't be opened)</span>`).join('')}</div>` : '';
 VIEWS.support = async (ticketId) => {
   const f = state.tf || 'needs';
   const r = await call('adminTickets', { filter: f });
@@ -741,7 +745,7 @@ VIEWS.support = async (ticketId) => {
     thread = `<section class="card pad" style="flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:12px">
       <div class="row" style="justify-content:space-between"><h2>${esc(x.subject || '(no subject)')}</h2><label class="f" style="flex-direction:row;align-items:center;gap:8px">Status<select class="in" id="ts">${Object.entries(TK).map(([k, v]) => `<option value="${k}" ${k === x.status ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
       <span class="sub">${esc((x.submittedBy && (x.submittedBy.name || '')) || '')} ${esc((x.submittedBy && x.submittedBy.email) || '')} · ${esc(x.category || '')} · opened ${when(x.createdAt)}${t.uid ? ` · <a href="#people/u/${esc(t.uid)}">their account</a>` : ''}</span>
-      ${t.messages.map((m) => `<div class="msg ${m.from === 'admin' ? 'us' : ''}"><span class="sub">${esc(m.from === 'admin' ? (m.adminName || 'ScoreFrame Support') : ((x.submittedBy && (x.submittedBy.name || x.submittedBy.email)) || 'Customer'))} · ${when(m.createdAt)}</span>\n${esc(m.body || '')}</div>`).join('') || `<div class="msg">${esc(x.message || x.body || '')}</div>`}
+      ${t.messages.map((m) => `<div class="msg ${m.from === 'admin' ? 'us' : ''}"><span class="sub">${esc(m.from === 'admin' ? (m.adminName || 'ScoreFrame Support') : ((x.submittedBy && (x.submittedBy.name || x.submittedBy.email)) || 'Customer'))} · ${when(m.createdAt)}</span>\n${esc(m.body || '')}${ticketFiles(m.files)}</div>`).join('') || `<div class="msg">${esc(x.message || x.body || '')}</div>`}
       ${x.debugInfo ? `<details><summary class="sub" style="cursor:pointer">Phone details</summary><pre class="mono" style="white-space:pre-wrap;margin:8px 0 0">${esc(typeof x.debugInfo === 'string' ? x.debugInfo : JSON.stringify(x.debugInfo, null, 2))}</pre></details>` : ''}
       <label class="f">Reply<textarea class="in" id="rb" rows="5"></textarea></label>
       <div class="row"><button class="btn pri" id="rSend">Send reply</button><button class="btn" id="rSendDone">Send and mark resolved</button><span class="sub">Goes from support@scoreframe.app as ScoreFrame Support; their reply comes back here.</span></div></section>`;

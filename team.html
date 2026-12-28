@@ -1888,8 +1888,12 @@ hubCode = _params.get('code') || _params.get('hub') || location.pathname.split('
 // 2026-09-02 — Arrived from a shared GAME link that the viewer can't read yet.
 // game.html hands off here rather than telling them the game doesn't exist,
 // so the copy on this page should explain why they're looking at it.
-const cameFromGame = _params.get('from') === 'game';
+// event.html (a tournament or meet) does the same since 2026-12-28.
+const cameFromGame = ['game', 'event'].includes(_params.get('from'));
 const cameFromGameId = _params.get('game') || '';
+const cameFromEventId = _params.get('from') === 'event' ? (_params.get('event') || '') : '';
+/** What they were sent, in the sentences below. */
+const sentThing = cameFromEventId ? 'page' : 'game';
 // v13 — Android WebView wrapper appends ?app=1. body.app hides only the
 // SITE chrome the app already draws: the ScoreFrame account bar and the
 // Glavin Labs footer. The team's own header — name, colours, logo, record,
@@ -1962,7 +1966,8 @@ function describeNotFoundAsPrivate() {
     const t = $('notFoundTitle'), d = $('notFoundDesc');
     if (t) t.textContent = '🔒 This team is private';
     if (d) d.textContent =
-        "Someone shared a game from this team, but the team keeps its page " +
+        `Someone shared a ${sentThing} from this team, but` +
+        " the team keeps its page " +
         "private — there's no public page and no way to request access from " +
         "here. Ask whoever sent you the link to invite you from the app.";
 }
@@ -2243,10 +2248,23 @@ async function loadTeam() {
         // the team, so finish the journey they actually started. Without this
         // the reward for getting access is landing on a page they didn't ask
         // for, with no route back to the game they were sent.
-        if (cameFromGameId) {
+        // Not for someone who was turned away: the button sent them straight back
+        // here, round and round (2026-12-28). On a public team they get a line
+        // saying why; everywhere else the gate below already says it.
+        if (permissionDenied && cameFromGame && hubProfile.visibility === 'public') {
+            const why = document.createElement('div');
+            why.textContent = `The ${sentThing} you were sent is for people who follow this team. Ask to follow it to see it.`;
+            why.style.cssText =
+                'margin:12px 16px;padding:12px 16px;border-radius:10px;' +
+                'background:var(--surface);color:var(--text);line-height:1.45;';
+            const page = $('teamPage');
+            page.insertBefore(why, page.firstChild);
+        } else if (!permissionDenied && (cameFromGameId || cameFromEventId)) {
             const back = document.createElement('a');
-            back.href = `/game.html?team=${encodeURIComponent(hubCode)}&game=${encodeURIComponent(cameFromGameId)}`;
-            back.textContent = '▶  Go to the game you were sent';
+            back.href = cameFromEventId
+                ? `/event.html?team=${encodeURIComponent(hubCode)}&event=${encodeURIComponent(cameFromEventId)}`
+                : `/game.html?team=${encodeURIComponent(hubCode)}&game=${encodeURIComponent(cameFromGameId)}`;
+            back.textContent = `▶  Go to the ${sentThing} you were sent`;
             back.style.cssText =
                 'display:block;margin:12px 16px;padding:12px 16px;border-radius:10px;' +
                 'background:var(--accent);color:#1A1A1A;font-weight:700;text-align:center;' +
@@ -2704,7 +2722,7 @@ function showContent() {
                 $('accessDesc').textContent = (hubProfile && hubProfile.visibility === 'signed_in')
                     ? 'This team is shared with people signed in to ScoreFrame. Sign in, or create a free account, to see it.'
                     : cameFromGame
-                    ? 'That game belongs to this team. Sign in, or create a free account, to request access.'
+                    ? `That ${sentThing} belongs to this team. Sign in, or create a free account, to request access.`
                     : 'Sign in, or create a free account, to request access.';
                 // Toggle the PAIR — hiding only the Sign In button would leave
                 // a lone Sign Up button on screen for someone already signed in.
@@ -2734,7 +2752,7 @@ function showContent() {
                 $('accessStatus').textContent = 'Access denied by team owner';
             } else {
                 $('accessDesc').textContent = cameFromGame
-                    ? "You're not following this team yet, so that game isn't visible to you. Request access to see it, along with the schedule, live streams and game history."
+                    ? "You're not following this team yet, so that " + sentThing + " isn't visible to you. Request access to see it, along with the schedule, live streams and game history."
                     : 'Request access to see the schedule, live streams, and game history.';
                 $('requestBtn').style.display = 'inline-block';
                 $('accessStatus').textContent = '';
