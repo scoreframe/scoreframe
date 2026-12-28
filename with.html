@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Film the game with the score on the video · ScoreFrame</title>
+<meta name="description" content="Any phone on a tripod. Every player gets their own highlight reel after the game.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Film the game with the score on the video">
+<meta property="og:description" content="Record your first game with ScoreFrame, and you and the coach who sent you both get a month of Pro.">
+<meta property="og:image" content="https://scoreframe.app/img/with.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<!-- A coach's own link, scoreframe.app/with?morgan7 ("Bring a coach", 2026-12-28). The name comes from the
+     link itself, so the page needs no server. Android: Play hands the link to the app after installing
+     (utm_campaign=with_…, BringCoach.kt). iPhone: the App Store hands over nothing, so Open ScoreFrame
+     does it (scoreframe://with?…, BringCoach.swift). The month is decided in functions/bring_coach.js. -->
+<link rel="stylesheet" href="/ui.css">
+<style>
+  .wrap { max-width: 470px; margin: 0 auto; padding: 22px 20px 48px; padding-top: calc(22px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 16px; }
+  .word { font-size: 26px; font-weight: 900; letter-spacing: -.5px; color: var(--ink); text-decoration: none; } .word span { color: var(--orange); }
+  .court { position: relative; border-radius: 20px; overflow: hidden; } .court > svg { display: block; width: 100%; height: auto; }
+  .board { position: absolute; right: 3.5%; top: 5.5%; width: 57%; border-radius: 9px; overflow: hidden; background: #17181B; color: #fff; font-size: 14px; font-weight: 700; }
+  .board div { display: flex; justify-content: space-between; padding: 7px 11px; } .board .us { background: #155990; }
+  .board .set { font: 700 11px var(--mono); color: #FFC800; padding: 4px 11px 6px; }
+  .from { font: 700 12px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--mu); margin-top: 4px; }
+  h1 { font-size: 30px; font-weight: 900; line-height: 1.14; letter-spacing: -.5px; }
+  .lead { font-size: 17px; line-height: 1.45; color: var(--mu); }
+  .deal { background: #FFDCC2; border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; font-size: 17px; line-height: 1.35; font-weight: 700; }
+  .deal svg { flex: none; }
+  .stores { display: flex; gap: 10px; }
+  .store { flex: 1; min-height: 58px; border-radius: 14px; background: #1C1B1F; color: #fff; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .store:hover { color: #fff; background: #33313A; } .store small { font-size: 12px; color: #D8D6DA; } .store b { font-size: 18px; }
+  .then { background: #fff; border: 1px solid var(--ln); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; }
+  .then a { display: block; text-align: center; padding: 13px; border-radius: 12px; border: 1px solid var(--ln); background: #EEECE8; color: var(--ink); font-weight: 800; text-decoration: none; }
+  .fine { font-size: 14px; line-height: 1.45; color: var(--mu); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="word" href="/">Score<span>Frame</span></a>
+  <div class="court">
+    <svg role="img" aria-label="A volleyball court filmed from the side, with the score in the corner" viewBox="0 0 350 216"><rect width="350" height="216" fill="#39414D"/><path d="M0 140h350v76H0z" fill="#C98A4B"/><path d="M36 206L92 146h166l56 60z" fill="#DDA468" stroke="#fff" stroke-width="2.5"/><path d="M175 84v104" stroke="#E9E9EC" stroke-width="4"/><path d="M165 90h20v40h-20z" fill="#fff" opacity=".55"/><g fill="#155990"><circle cx="112" cy="126" r="9"/><path d="M103 137h18v30h-18z"/><circle cx="142" cy="118" r="9"/><path d="M133 129h18v30h-18z"/></g><g fill="#C62828"><circle cx="218" cy="124" r="9"/><path d="M209 135h18v30h-18z"/><circle cx="250" cy="130" r="9"/><path d="M241 141h18v30h-18z"/></g></svg>
+    <div class="board" aria-hidden="true"><div class="us"><span>Falcons</span><span>18</span></div><div><span>Rovers</span><span>16</span></div><div class="set">SET 2</div></div>
+  </div>
+  <div class="from" id="from">A coach sent you this</div>
+  <h1>Film the game with the score on the video.</h1>
+  <p class="lead">Any phone on a tripod. Every player gets their own highlight reel after the game.</p>
+  <div class="deal"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8B5000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v8H4z"/><path d="M3 8h18v4H3z"/><path d="M12 8v12"/><path d="M12 8c-2-5-7-4-6-1 .4 1 2 1 6 1zM12 8c2-5 7-4 6-1-.4 1-2 1-6 1z"/></svg><span id="deal">Record your first game, and you both get a month of Pro.</span></div>
+  <div class="stores">
+    <a class="store" id="ios" href="https://apps.apple.com/us/app/scoreframe/id6762281454"><small>Download on the</small><b>App Store</b></a>
+    <a class="store" id="play" href="https://play.google.com/store/apps/details?id=com.scoreframe.android"><small>Get it on</small><b>Google Play</b></a>
+  </div>
+  <div class="then hide" id="then"><span id="thenText">Once it's installed, come back here and tap this, so the month counts for you both.</span><a id="open" href="#">Open ScoreFrame</a></div>
+  <p class="fine">Free to use. No card needed for the month. It's for people new to ScoreFrame, and a first game of 10 minutes or more counts.</p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var code = (location.search.slice(1).split('&')[0] || '').toLowerCase();
+  if (!/^[a-z]{2,14}[0-9]{1,4}$/.test(code)) code = '';
+  var name = code.replace(/[0-9]+$/, '');
+  name = name && name !== 'coach' ? name.charAt(0).toUpperCase() + name.slice(1) : '';
+  if (name) {
+    $('from').textContent = name + ' sent you this';
+    $('deal').textContent = 'Record your first game, and you and ' + name + ' both get a month of Pro.';
+  }
+  if (code) $('play').href += '&referrer=' + encodeURIComponent('utm_source=coach&utm_medium=link&utm_campaign=with_' + code);
+  var ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  if (/Android/.test(ua)) $('ios').classList.add('hide');
+  if (apple) {
+    $('play').classList.add('hide');
+    if (code) { $('then').classList.remove('hide'); $('open').href = 'scoreframe://with?' + code; }
+  }
+})();
+</script>
+</body>
+</html>
