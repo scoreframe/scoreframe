@@ -69,6 +69,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
+import * as NameAsk from '/name-ask.js?v=1';
 import { initializeFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, updateDoc, collection, query, where, orderBy, limit as fbLimit, arrayUnion, arrayRemove }
     from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult,
@@ -163,7 +164,7 @@ function renderAuth() {
             <div class="or">or with email</div>
             <div id="emailForm" style="display:flex;flex-direction:column;gap:10px">
               <b id="emailFormTitle" style="font-size:17px">Sign in</b>
-              <input type="text" id="nameInput" placeholder="Your name" autocomplete="name" style="display:none">
+              <input type="text" id="nameInput" placeholder="First and last name" autocomplete="name" style="display:none">
               <input type="email" id="emailInput" placeholder="Email" autocomplete="email" inputmode="email">
               <input type="password" id="passInput" placeholder="Password" autocomplete="current-password">
               <label id="signUpNoSpoilRow" class="toggle" style="display:none;font-size:13px">
@@ -308,12 +309,14 @@ window._signInEmail = async () => {
 window._createEmail = async () => {
     const email = $('emailInput')?.value, pass = $('passInput')?.value;
     if (!email || !pass) return;
+    // Every account gives a name (2026-12-29, name-ask.js).
+    if (!NameAsk.full($('nameInput')?.value)) { toast(NameAsk.NEED_FULL); $('nameInput')?.focus(); return; }
     try {
         const wantsNoSpoil = !!$('signUpNoSpoil')?.checked;
         currentUser = (await createUserWithEmailAndPassword(auth, email, pass)).user;
         if (wantsNoSpoil) { try { await setDoc(doc(db, 'users', currentUser.uid), { noSpoilers: true }, { merge: true }); } catch (_) {} }
-        const name = $('nameInput')?.value?.trim();
-        if (name && currentUser) await updateProfile(currentUser, { displayName: name });
+        const name = NameAsk.clean($('nameInput')?.value);
+        if (currentUser) await updateProfile(currentUser, { displayName: name });
     } catch (e) {
         if ((e.message || '').includes('email-already-in-use')) {
             try { currentUser = (await signInWithEmailAndPassword(auth, email, pass)).user; }
@@ -327,6 +330,7 @@ window._signOut = async () => { await signOut(auth); currentUser = null; };
 
 window._acceptInvite = async (invId, teamId, hubCode, role) => {
     if (!currentUser) return;
+    if (!(await NameAsk.ensure(app, currentUser, { kind: 'accept', button: 'Accept invitation' }))) return;
     try {
         // Accepted on the server (2026-09-28): the rules only let the owner write managers.
         const r = String(role || '').toLowerCase();
@@ -345,6 +349,7 @@ window._declineInvite = async (invId) => {
 /** Accept a follow invitation. The server re-checks it against your email. */
 window._acceptFollowInvite = async function(teamId, btn) {
     if (!currentUser) return;
+    if (!(await NameAsk.ensure(app, currentUser, { kind: 'accept', button: 'Accept invitation' }))) return;
     const msg = btn && btn.parentElement && btn.parentElement.querySelector('.inv-msg');
     if (btn) { btn.disabled = true; btn.textContent = 'Accepting…'; }
     if (msg) msg.textContent = '';
@@ -429,7 +434,7 @@ onAuthStateChanged(auth, async (user) => {
     try {
         const { deleteField } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
         await setDoc(doc(db, 'users', currentUser.uid), {
-            displayName: currentUser.displayName || '', email: currentUser.email || '',
+            ...(NameAsk.nameOf(currentUser) ? { displayName: NameAsk.nameOf(currentUser) } : {}), email: currentUser.email || '',
             photoURL: currentUser.photoURL || '', lastSignIn: Date.now(), name: deleteField()
         }, { merge: true });
     } catch (e) { console.error('User doc error:', e); }
@@ -840,9 +845,11 @@ async function findTeams(q) {
 // ── Team actions ──
 window._follow = async (teamId) => {
     if (!currentUser) return;
+    const me = await NameAsk.ensure(app, currentUser, { kind: 'follow', button: 'Follow', askAbout: true });
+    if (!me) return;
     try {
         await setDoc(doc(db, 'teams', teamId, 'subscribers', currentUser.uid), {
-            uid: currentUser.uid, displayName: currentUser.displayName || 'User', email: currentUser.email || '', status: 'approved', subscribedAt: Date.now()
+            uid: currentUser.uid, name: me.name, ...(me.about ? { about: me.about } : {}), email: currentUser.email || '', status: 'approved', subscribedAt: Date.now()
         });
         loadDashboard();
     } catch (e) { console.error('Follow error:', e); toast("Couldn't follow. Open the team page to ask to follow."); }

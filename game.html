@@ -984,7 +984,7 @@ window.sfClubOffline = function (t) {
                style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--text-primary);font-size:14px;">
         <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password"
                style="display:block;width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--text-primary);font-size:14px;">
-        <input id="authName" type="text" placeholder="Display name" autocomplete="name" style="display:none;width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--text-primary);font-size:14px;">
+        <input id="authName" type="text" placeholder="First and last name" autocomplete="name" style="display:none;width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:var(--text-primary);font-size:14px;">
         <button id="authSubmit" type="button"
                 style="display:block;width:100%;padding:10px 20px;background:var(--accent);color:#1A1A1A;border:none;border-radius:6px;font-weight:700;font-size:14px;cursor:pointer;">Sign In</button>
         <div id="authToggle" style="text-align:center;margin-top:10px;font-size:13px;color:var(--text-secondary);">
@@ -5107,11 +5107,18 @@ document.getElementById('authSubmit')?.addEventListener('click', async () => {
         errEl.textContent = 'Password must be at least 6 characters.';
         return;
     }
+    // Every account gives a name (2026-12-29, name-ask.js).
+    const NameAsk = _isCreateMode ? await import('/name-ask.js?v=1') : null;
+    if (NameAsk && !NameAsk.full(name)) {
+        errEl.textContent = NameAsk.NEED_FULL;
+        document.getElementById('authName')?.focus();
+        return;
+    }
     try {
         if (_isCreateMode) {
             const result = await createUserWithEmailAndPassword(auth, email, password);
-            if (name && result?.user) {
-                try { await updateProfile(result.user, { displayName: name }); } catch (_) {}
+            if (result?.user) {
+                try { await updateProfile(result.user, { displayName: NameAsk.clean(name) }); } catch (_) {}
             }
         } else {
             await signInWithEmailAndPassword(auth, email, password);

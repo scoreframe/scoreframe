@@ -612,7 +612,7 @@ function renderPeople() {
           <h2 style="font-size:17px;font-weight:800;">Waiting for you · ${waitItems.length}</h2>
           <div class="muted" style="font-size:13px;line-height:1.45;">They picked these themselves. Approve a player link only if you know they're that player's family.</div>
           ${waitItems.map((w, i) => `<div class="wait">
-            <div>${w.kind === 'follow' ? `<strong>${esc(w.r.name || w.r.email)}</strong> asked to follow the team` : `<strong>${esc(w.r.name || w.r.email)}</strong> says they're <strong>${esc(w.l.player)}</strong>'s ${esc(relLabel(w.l.relationship).toLowerCase())}`}</div>
+            <div>${w.kind === 'follow' ? `<strong>${esc(w.r.name || w.r.email)}</strong> asked to follow the team${hereFor(w.r)}` : `<strong>${esc(w.r.name || w.r.email)}</strong> says they're <strong>${esc(w.l.player)}</strong>'s ${esc(relLabel(w.l.relationship).toLowerCase())}`}</div>
             ${w.kind === 'follow' && !d.canEdit ? '<div class="muted" style="font-size:12px;">The owner or a manager decides this.</div>' : `<div class="row" style="gap:8px;"><button class="btn ok sm" type="button" data-ok="${i}">Approve</button><button class="btn ghost sm" type="button" data-no="${i}">Decline</button></div>`}
           </div>`).join('')}
         </section>` : ''}
@@ -639,6 +639,8 @@ function renderPeople() {
   }));
   document.querySelectorAll('[data-addfam]').forEach(b => b.onclick = () => inviteDialog('', b.dataset.addfam));
 }
+// Who they said they're here for, or that we've asked for their name (name-ask.js, 2026-12-29).
+const hereFor = (r) => r.about ? `<div style="font-size:13px;font-weight:600;overflow-wrap:anywhere;">“${esc(r.about)}”</div>` : r.noName ? '<div class="muted" style="font-size:13px;">No name yet. We\'ve asked them for it.</div>' : '';
 function byPerson(list) {
   if (!list.length) return `<div class="pad muted">${rows().length ? 'Nobody here.' : 'Nobody yet. Invite the families with "+ Invite people", or import a list.'}</div>`;
   const ed = S.data.canEdit;
@@ -649,7 +651,7 @@ function byPerson(list) {
       const links = (r.links || []).map(l => ({ who: l.player, rel: l.relationship, state: l.status === 'approved' ? 'ok' : 'wait' }));
       const pend = r.status !== 'following' ? (r.assigned || []).filter(a => !(r.links || []).some(l => l.playerId === a.playerId)).map(a => ({ who: a.player, rel: a.relationship, state: 'invited' })) : [];
       const sub = r.status === 'invited' || r.status === 'email' ? (r.lastSentAt ? `Sent ${fmtDay(r.lastSentAt)}` : '') : r.status === 'following' && (r.links || []).some(l => l.byStaff) ? 'Matched by you' : '';
-      return `<tr><td><div style="font-weight:700;">${esc(r.name || r.email || 'Follower')}</div><div class="muted" style="font-size:12px;">${esc(r.name ? r.email : '')}</div></td>
+      return `<tr><td><div style="font-weight:700;">${esc(r.name || (r.noName ? 'No name yet' : r.email) || 'Follower')}</div><div class="muted" style="font-size:12px;">${esc(r.name || r.noName ? r.email : '')}</div>${hereFor(r)}</td>
         <td>${[...links, ...pend].map(chip2).join('') || '<span class="muted" style="font-size:13px;">Not set</span>'}</td>
         <td><span class="status ${st[1]}">${st[0]}</span><div class="muted" style="font-size:12px;margin-top:3px;">${esc(sub)}</div></td>
         <td>${ed && r.email ? `<button class="btn link" type="button" data-person="${esc(r.key)}">Edit</button>` : ''}${ed && r.inBook && (r.status === 'invited' || r.status === 'email') ? `<button class="btn link" type="button" data-resend="${esc(r.key)}">Resend</button>` : ''}</td></tr>`;

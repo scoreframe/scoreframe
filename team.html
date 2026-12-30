@@ -1628,7 +1628,7 @@ window.sfClubOffline = function (t) {
                     </svg>
                 </button>
             </div>
-            <input class="auth-input" type="text" id="authName" placeholder="Display name" style="display:none;" autocomplete="name">
+            <input class="auth-input" type="text" id="authName" placeholder="First and last name" style="display:none;" autocomplete="name">
             <label id="authNoSpoilRow" style="display:none;gap:6px;align-items:flex-start;font-size:12px;color:var(--text-secondary);margin:4px 0 8px;cursor:pointer;">
                 <input type="checkbox" id="authNoSpoil" style="margin-top:2px;">
                 <span>No spoilers — hide scores in my emails and on game pages until I choose to see them (for 7 days after each game)</span>
@@ -1675,6 +1675,7 @@ window.sfClubOffline = function (t) {
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { noticeShown as legalNoticeShown, onSignedIn as legalSignedIn } from '/legal-consent.js';
+import * as NameAsk from '/name-ask.js?v=1';
 import { initializeFirestore, getFirestore, doc, getDoc, collection, getDocs, query, orderBy, where, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove, limit as fbLimit }
     from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getDatabase, ref, onValue }
@@ -1789,6 +1790,7 @@ let isManager = false;
 let isCoach = false;
 let isSubscriber = false;
 let subStatus = null;  // null, 'pending', 'approved', 'blocked'
+let subAbout = '';   // who they said they're here for (name-ask.js)
 let subSource = '';    // 'owner_invite' | 'hub_invite' => THEY invited US
 
 const $ = id => document.getElementById(id);
@@ -2015,7 +2017,7 @@ if (!hubCode || hubCode.length < 4) {
                 const { setDoc, doc: fbDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
                 const { deleteField: df } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
                 await setDoc(fbDoc(db, 'users', currentUser.uid), {
-                    displayName: currentUser.displayName || '',
+                    ...(NameAsk.nameOf(currentUser) ? { displayName: NameAsk.nameOf(currentUser) } : {}),
                     email: currentUser.email || '',
                     photoURL: currentUser.photoURL || '',
                     lastSignIn: Date.now(),
@@ -2440,11 +2442,51 @@ async function checkAccess() {
         // to do themselves. Eric, 2026-08-26: "that's the confusing part."
         subSource = subDoc.exists()
             ? String(subDoc.data().source || '').toLowerCase() : '';
+        subAbout = subDoc.exists() ? String(subDoc.data().about || '') : '';
         isSubscriber = subStatus === 'approved';
     } catch (e) {
         console.error('Access check error:', e);
     }
 }
+
+// ── Every follower gives a name (Eric 2026-12-29, name-ask.js) ──
+const askTeamName = () => (hubProfile && (hubProfile.teamName || hubProfile.name)) || '';
+/** Before a follow or an accept: { name, about }, asked only when the account has no first and last name. */
+const askWho = (kind, button) => NameAsk.ensure(app, currentUser, { kind, button, team: askTeamName(), askAbout: kind === 'follow' });
+
+/** Following, or waiting for an answer, with no name on the account: the team stays closed until they give one. */
+function nameHeld() {
+    if (!currentUser || isManager || isCoach || (hubProfile && hubProfile.ownerUid === currentUser.uid)) return false;
+    const asked = subStatus === 'pending' && !['owner_invite', 'hub_invite'].includes(subSource);
+    return !nameHeldDone && (isSubscriber || asked) && NameAsk.missing(NameAsk.nameOf(currentUser), currentUser.email);
+}
+let nameScreenUp = false;
+async function holdForName() {
+    if (nameScreenUp) return;
+    nameScreenUp = true;
+    const waiting = !isSubscriber, user = currentUser;
+    let linked = false;
+    try {
+        const cs = await getDocs(collection(db, 'teams', teamId, 'subscribers', user.uid, 'claims'));
+        linked = cs.docs.some((c) => ['approved', 'pending'].includes(String((c.data() || {}).status || '')));
+    } catch (_) { /* ask */ }
+    const r = await NameAsk.ask({
+        kind: waiting ? 'waiting' : 'keep', team: askTeamName(), solid: true, askAbout: !linked && !subAbout,
+        button: waiting ? 'Save' : 'Save and open the team',
+        save: async (name, about) => {
+            await NameAsk.call(app, { action: 'save', teamId, name, about });
+            try { await user.reload(); } catch (_) { /* the server has it */ }
+        },
+        stop: () => NameAsk.call(app, { action: 'stop', teamId }),
+        stopLabel: waiting ? 'Take my request back' : 'Stop following this team',
+    });
+    nameScreenUp = false;
+    if (r && r.stopped) { isSubscriber = false; subStatus = null; }
+    // The saved name may not have reached this page yet: don't ask twice.
+    if (r && r.name && NameAsk.missing(NameAsk.nameOf(currentUser), currentUser && currentUser.email)) nameHeldDone = true;
+    showContent();
+}
+let nameHeldDone = false;
 
 /**
  * Accept an invitation to follow this team.
@@ -2458,6 +2500,7 @@ async function checkAccess() {
 window.acceptInvite = () => acceptInvite();
 async function acceptInvite() {
     // The follow-area button on a public team, or the access gate's on a private one.
+    if (!(await askWho('accept', 'Accept invitation'))) return;
     const btn = $('acceptInviteBtn') || $('requestBtn');
     const note = $('acceptInviteBtn') ? $('followStatus') : $('accessStatus');
     const say = (t) => { if (note) note.textContent = t; };
@@ -2644,6 +2687,7 @@ async function fillPractice(more, p) {
 }
 
 function showContent() {
+    if (nameHeld()) { holdForName(); updateUserBar(); return; }
     loadPractices();
     const isPublic = isOpenToViewer(hubProfile.visibility);
 
@@ -2781,7 +2825,7 @@ function updateUserBar() {
 
     // Account bar — user info + dashboard + sign out
     const photo = currentUser.photoURL ? `<img class="user-photo" src="${currentUser.photoURL}" alt="">` : '';
-    const name = currentUser.displayName || currentUser.email || 'User';
+    const name = NameAsk.nameOf(currentUser) || currentUser.email || '';
     accountBar.innerHTML = `${logo}
         <div class="user-info">${photo} ${name}</div>
         <a href="dashboard.html" style="color:var(--accent);font-size:12px;font-weight:600;text-decoration:none;">My Dashboard</a>
@@ -3248,13 +3292,19 @@ window.doEmailSignIn = async function() {
         $('authError').textContent = 'Password must be at least 6 characters.';
         return;
     }
+    // Every account gives a name (Eric 2026-12-29, name-ask.js).
+    if (isCreateMode && !NameAsk.full(name)) {
+        $('authError').textContent = NameAsk.NEED_FULL;
+        $('authName').focus();
+        return;
+    }
 
     $('authSubmit').disabled = true;
     try {
         let result;
         if (isCreateMode) {
             result = await createUserWithEmailAndPassword(auth, email, password);
-            if (name) await updateProfile(result.user, { displayName: name });
+            await updateProfile(result.user, { displayName: NameAsk.clean(name) });
             // No spoilers ticked at sign-up (2026-09-29) — users/{uid}.noSpoilers.
             if ($('authNoSpoil')?.checked) {
                 try { await setDoc(doc(db, 'users', result.user.uid), { noSpoilers: true }, { merge: true }); } catch (_) {}
@@ -3306,11 +3356,13 @@ window.doFollow = async function() {
     // rules refuse an approved self-follow there, so it's a request the
     // staff approve (notifyOwnerOfFollowRequest tells them).
     const instant = ['link_only', 'signed_in'].includes(hubProfile && hubProfile.visibility);
+    const me = await askWho('follow', instant ? 'Follow' : 'Ask to follow');
+    if (!me) return;
     if (!instant) {
         try {
             await setDoc(doc(db, 'teams', teamId, 'subscribers', currentUser.uid), {
                 uid: currentUser.uid,
-                name: currentUser.displayName || 'User',
+                name: me.name, ...(me.about ? { about: me.about } : {}),
                 email: currentUser.email || '',
                 status: 'pending',
                 requestedAt: Date.now(),
@@ -3328,7 +3380,7 @@ window.doFollow = async function() {
         // Add to hub's subscriber list
         await setDoc(doc(db, 'teams', teamId, 'subscribers', currentUser.uid), {
             uid: currentUser.uid,
-            name: currentUser.displayName || 'User',
+            name: me.name, ...(me.about ? { about: me.about } : {}),
             email: currentUser.email || '',
             status: 'approved',  // link_only: the link is the credential
             requestedAt: Date.now(),
@@ -3464,12 +3516,14 @@ function renderPublicShellSchedule() {
 
 window.requestAccess = async function() {
     if (!currentUser) { doSignIn(); return; }
+    const me = await askWho('follow', 'Ask to follow');
+    if (!me) return;
     $('requestBtn').disabled = true;
     $('accessStatus').textContent = 'Sending request...';
     try {
         await setDoc(doc(db, 'teams', teamId, 'subscribers', currentUser.uid), {
             uid: currentUser.uid,
-            name: currentUser.displayName || 'User',
+            name: me.name, ...(me.about ? { about: me.about } : {}),
             email: currentUser.email || '',
             status: 'pending',
             requestedAt: Date.now(),
@@ -3617,14 +3671,14 @@ async function loadPendingRequests() {
         // rows read "Anonymous"/"Unknown" for people who obviously had
         // accounts. The doc id IS the uid, so the real name is one lookup away.
         for (const f of followers) {
-            if (!(f.name || '').trim()) {
+            if (NameAsk.missing(f.name, f.email)) {
                 try {
                     const u = await getDoc(doc(db, 'users', f.id));
                     const ud = u.exists() ? (u.data() || {}) : {};
                     f.name = (ud.displayName || ud.name || '').trim();
                 } catch (e) { /* fall through to the email */ }
             }
-            if (!(f.name || '').trim() && f.email) f.name = String(f.email).split('@')[0];
+            if (NameAsk.missing(f.name, f.email)) { f.name = ''; f.noName = true; }
             try {
                 const cs = await getDocs(collection(db, 'teams', teamId, 'subscribers', f.id, 'claims'));
                 f.links = cs.docs.map((c) => ({ playerId: c.id, ...c.data() }))
@@ -3674,12 +3728,13 @@ async function loadPendingRequests() {
             info.style.cssText = 'flex:1; min-width:0;';
 
             const name = document.createElement('div');
-            name.textContent = f.name || 'Follower';
+            const theyAsked = f.status === 'approved' || !['owner_invite', 'hub_invite'].includes(String(f.source || ''));
+            name.textContent = f.name || (theyAsked ? 'No name yet' : f.email || 'Follower');
             name.style.cssText = 'font-weight:700; font-size:14px;';
             info.appendChild(name);
 
             const sub = [];
-            if (f.email) sub.push(f.email);
+            if (f.email && name.textContent !== f.email) sub.push(f.email);
             // 2026-08-26 — a pending row is one of TWO opposite things, and
             // this page called both of them a request. `source` says which:
             // owner_invite / hub_invite mean WE asked THEM. Eric: "If I invite
@@ -3692,6 +3747,15 @@ async function loadPendingRequests() {
             meta.textContent = sub.join('  ·  ');
             meta.style.cssText = 'font-size:12px; color:var(--tc-ink2); overflow:hidden; text-overflow:ellipsis;';
             info.appendChild(meta);
+
+            // Who they're here for, or that we've asked for their name (name-ask.js, 2026-12-29).
+            const here = String(f.about || '').slice(0, 120);
+            if (here || (!f.name && theyAsked)) {
+                const h = document.createElement('div');
+                h.textContent = here ? `“${here}”` : "We've asked them for it";
+                h.style.cssText = 'font-size:13px; font-weight:600; color:var(--accent); margin-top:2px; overflow-wrap:anywhere;';
+                info.appendChild(h);
+            }
 
             const when = f.requestedAt || f.since;
             if (when) {
@@ -3723,7 +3787,7 @@ async function loadPendingRequests() {
                 const rm = document.createElement('button');
                 rm.textContent = 'Remove';
                 rm.style.cssText = 'padding:8px 14px; background:transparent; color:#e0796c; border:1px solid #e0796c; border-radius:6px; font-weight:700; cursor:pointer;';
-                rm.onclick = () => removeFollower(f.id, f.name || 'this follower', card);
+                rm.onclick = () => removeFollower(f.id, f.name || f.email || 'this follower', card);
                 head.appendChild(rm);
             }
             if (f.status === 'pending' && invited && (isOwner || isManager)) {
@@ -3737,7 +3801,7 @@ async function loadPendingRequests() {
                 const accept = document.createElement('button');
                 accept.textContent = 'Accept for them';
                 accept.style.cssText = 'padding:8px 14px; background:#FF9640; color:#1A1A1A; border:0; border-radius:6px; font-weight:700; cursor:pointer; margin-right:6px;';
-                accept.onclick = () => approvePendingRequest(f.id, f.name || 'Follower', card);
+                accept.onclick = () => approvePendingRequest(f.id, f.name || f.email || 'this person', card);
                 head.appendChild(accept);
                 const cancel = document.createElement('button');
                 cancel.textContent = 'Cancel invite';
@@ -3745,18 +3809,18 @@ async function loadPendingRequests() {
                 // removeFollower (delete), NOT blockPendingRequest. Withdrawing
                 // an invitation must not blocklist the person — they never did
                 // anything, and a block would stop them following later.
-                cancel.onclick = () => removeFollower(f.id, f.name || 'this invitation', card);
+                cancel.onclick = () => removeFollower(f.id, f.name || f.email || 'this invitation', card);
                 head.appendChild(cancel);
             } else if (f.status === 'pending' && (isOwner || isManager)) {
                 const ok = document.createElement('button');
                 ok.textContent = 'Approve';
                 ok.style.cssText = 'padding:8px 14px; background:#FF9640; color:#1A1A1A; border:0; border-radius:6px; font-weight:700; cursor:pointer;';
-                ok.onclick = () => approvePendingRequest(f.id, f.name || 'Follower', card);
+                ok.onclick = () => approvePendingRequest(f.id, f.name || f.email || 'this person', card);
                 head.appendChild(ok);
                 const no = document.createElement('button');
                 no.textContent = 'Block';
                 no.style.cssText = 'padding:8px 14px; background:transparent; color:#888; border:1px solid #555; border-radius:6px; font-weight:700; cursor:pointer; margin-left:6px;';
-                no.onclick = () => blockPendingRequest(f.id, f.name || 'Follower', card);
+                no.onclick = () => blockPendingRequest(f.id, f.name || f.email || 'this person', card);
                 head.appendChild(no);
             }
             card.appendChild(head);
@@ -4990,7 +5054,7 @@ function openFamilyLinkDialog(playerId, playerName) {
             // visitor's subscriber doc is untouched by this.
             if (isManager || isCoach) {
                 await setDoc(doc(db, 'teams', teamId, 'subscribers', currentUser.uid), {
-                    name: currentUser.displayName || currentUser.email || 'Staff',
+                    name: NameAsk.nameOf(currentUser) || currentUser.email || 'Staff',
                     email: currentUser.email || '',
                     status: 'approved',
                     requestedAt: Date.now(),

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<title>Add your name | ScoreFrame</title>
+<link rel="icon" href="/favicon.ico">
+<!-- Opened from the "Add your name" email (functions/names.js, 2026-12-29). The link carries the
+     person's own key, so there is nothing to sign in to. Not team.html: phones hand that to the app. -->
+<style>
+:root{--bg-deepest:#F5F5F2;--bg-deep:#fff;--bg-surface:#fff;--text-primary:#1C1B1F;--text-secondary:#49454F;--text-muted:#8b8690;--accent:#8B5000;--error:#C62828;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg-deepest:#1C1D21;--bg-deep:#26282D;--bg-surface:#1C1D21;--text-primary:#F5F3EF;--text-secondary:#B4B8C0;--text-muted:#8D929B;--accent:#FF9640;--error:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg-deepest);color:var(--text-primary);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.logo{font-weight:850;font-size:19px;text-decoration:none;color:var(--text-primary);margin:4px 0 20px}.logo span{color:#E47A1F}
+main{width:100%;max-width:460px}
+.box{background:var(--bg-deep);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;gap:12px}
+.box h1{margin:0;font-size:25px;line-height:1.15;font-weight:850;letter-spacing:-.01em}.box p{margin:0;color:var(--text-secondary)}
+.box a{display:block;text-align:center;text-decoration:none;background:#FF9640;color:#1A1004;font-weight:850;border-radius:14px;padding:14px;margin-top:6px}
+main .sfn-card{border-radius:22px;padding:26px 22px 20px;max-width:none}
+</style></head><body>
+<a class="logo" href="/">Score<span>Frame</span></a>
+<main id="m"><div class="box"><p>Loading…</p></div></main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { ask, call } from '/name-ask.js?v=1';
+const app = initializeApp({ apiKey: 'AIzaSyBhqtlHshe3wEEPkJe7mVUIrZ1IJirullU', authDomain: 'scoreframe-deploy.firebaseapp.com', projectId: 'scoreframe-deploy' });
+const p = new URLSearchParams(location.search), m = document.getElementById('m');
+const key = { u: p.get('u') || '', t: p.get('t') || '', code: (p.get('code') || '').toUpperCase() };
+const team = '/team.html?code=' + encodeURIComponent(key.code);
+function box(title, line, button) {
+    m.innerHTML = '<div class="box"><h1></h1><p></p></div>';
+    m.querySelector('h1').textContent = title; m.querySelector('p').textContent = line;
+    if (button) { const a = document.createElement('a'); a.href = team; a.textContent = button; m.firstChild.appendChild(a); }
+}
+const bad = () => box("This link doesn't work any more", 'Open the team in ScoreFrame, and it will ask for your name there.', key.code ? 'Open the team' : '');
+(async () => {
+    if (!key.u || !key.t) { bad(); return; }
+    let i;
+    try { i = await call(app, { ...key, action: 'info' }); }
+    catch (e) { if (/permission-denied|not-found/.test(e && e.code || '')) bad(); else box("That didn't load", 'Check your connection and open the link again.'); return; }
+    const name = i.teamName || 'the team', waiting = i.status === 'pending';
+    if (!i.following) { box("You don't follow " + name + ' any more', 'There is nothing to add. You can ask to follow it again from the team page.', 'Open the team page'); return; }
+    if (i.done) { box('Thanks, we have your name', `${name}'s coaches see you as ${i.name}.`, 'Open the team'); return; }
+    m.innerHTML = '';
+    const r = await ask({ kind: waiting ? 'waiting' : 'keep', team: name, into: m, name: i.name, askAbout: i.needAbout, button: 'Save',
+        save: (n, about) => call(app, { ...key, action: 'save', name: n, about }),
+        stop: () => call(app, { ...key, action: 'stop' }), stopLabel: waiting ? 'Take my request back' : 'Stop following this team' });
+    if (r && r.stopped) box(waiting ? 'Your request is withdrawn' : "You've stopped following " + name, 'You can ask to follow again from the team page.');
+    else box('Thank you, ' + r.name.split(' ')[0], waiting ? `${name}'s coaches can see who's asking now. We'll tell you when they answer.` : `${name}'s coaches can see who you are now.`, 'Open the team');
+})();
+</script></body></html>
