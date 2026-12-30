@@ -22,7 +22,7 @@ main .sfn-card{border-radius:22px;padding:26px 22px 20px;max-width:none}
 <main id="m"><div class="box"><p>Loading…</p></div></main>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { ask, call } from '/name-ask.js?v=1';
+import { ask, call } from '/name-ask.js?v=2';
 const app = initializeApp({ apiKey: 'AIzaSyBhqtlHshe3wEEPkJe7mVUIrZ1IJirullU', authDomain: 'scoreframe-deploy.firebaseapp.com', projectId: 'scoreframe-deploy' });
 const p = new URLSearchParams(location.search), m = document.getElementById('m');
 const key = { u: p.get('u') || '', t: p.get('t') || '', code: (p.get('code') || '').toUpperCase() };

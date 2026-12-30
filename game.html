@@ -5108,7 +5108,7 @@ document.getElementById('authSubmit')?.addEventListener('click', async () => {
         return;
     }
     // Every account gives a name (2026-12-29, name-ask.js).
-    const NameAsk = _isCreateMode ? await import('/name-ask.js?v=1') : null;
+    const NameAsk = _isCreateMode ? await import('/name-ask.js?v=2') : null;
     if (NameAsk && !NameAsk.full(name)) {
         errEl.textContent = NameAsk.NEED_FULL;
         document.getElementById('authName')?.focus();

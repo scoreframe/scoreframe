@@ -111,6 +111,7 @@ ${o.askAbout ? '<label>Who are you here for?<input id="sfnAbout" type="text" aut
             e.preventDefault();
             const name = clean(nm.value), about = ab ? clean(ab.value, 120) : '';
             if (!full(name)) { say(NEED_FULL); nm.focus(); return; }
+            if (ab && !about && document.activeElement === nm) { say(''); ab.focus(); return; }   // Enter after the name: on to the next box
             if (ab && about.length < 2) { say("Say who you're here for: a player, or how you know the team."); ab.focus(); return; }
             say(''); ok.disabled = no.disabled = true; ok.textContent = 'Saving…';
             try { await o.save(name, about); close({ name, about }); }
