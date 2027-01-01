@@ -3815,7 +3815,7 @@ function renderCricket() {
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
             ${['0', '1', '2', '3'].map(n => btn(n, n, 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:24px;')).join('')}
             ${['4', '6'].map(n => btn(n, n, bat, ckInk(bat), 'font-size:24px;')).join('')}${btn('wd', 'Wide', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('nb', 'No ball', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}
-            ${btn('b', 'Bye', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('lb', 'Leg bye', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('out', 'Out', 'var(--text-primary)', 'var(--bg-primary)', 'grid-column:span 2;font-size:19px;')}
+            ${btn('b', 'Bye', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('lb', 'Leg bye', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('out', 'Out', 'var(--text-primary)', 'var(--bg-deepest)', 'grid-column:span 2;font-size:19px;')}
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;"><span style="font-size:13px;color:var(--text-secondary);">Hold Wide, No ball, Bye or Leg bye if they also ran</span>
             <button class="score-btn neutral-btn small" style="flex:none;width:96px;" onclick="ckTap('undo')">Undo</button></div>`;
