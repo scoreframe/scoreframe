@@ -1105,16 +1105,18 @@ function sendCommand(updatedState) {
 // parseMessage() the TCP path uses and routes it to processPlayerStatCommand.
 // SIDE EFFECT ONLY — the numbers still ride in the state sync, which is
 // authoritative; applying them twice would double-count.
-function sendPlayerStatIntent(side, statName, playerId, clockLabel) {
-    if (!currentCode || !currentSport || !playerId) return;
+function sendPlayerStatIntent(side, statName, playerId, clockLabel, agoMs) {
+    // Cricket plays without names still get their clip: the team's.
+    if (!currentCode || !currentSport || (!playerId && currentSport !== 'CRICKET')) return;
     pushCommand({
         type: 'PLAYER_STAT',
         sport: currentSport,
         side: side,
         statName: statName,
-        playerId: playerId,
+        ...(playerId ? { playerId } : {}),
         gameClockLabel: clockLabel || '',
         delta: 1,
+        ...(agoMs > 0 ? { agoMs } : {}),
         sentAt: Date.now()
     });
 }
@@ -1327,7 +1329,11 @@ function listenForState(code) {
         if (Array.isArray(data.teams)) relayTeams = data.teams;
         if (data.stateJson) {
             const st = decodeRelayKeys(typeof data.stateJson === 'string' ? JSON.parse(data.stateJson) : data.stateJson);
-            if (!isStaleEcho(st)) currentState = st;
+            if (!isStaleEcho(st)) {
+                // Cricket: a question about a ball that's no longer the last one closes.
+                if (currentSport === 'CRICKET' && currentState && st.logSize !== currentState.logSize) ckStep = '';
+                currentState = st;
+            }
             if (data.seq) lastSeq = Math.max(lastSeq, data.seq);
         }
 
@@ -3766,13 +3772,14 @@ window.laxStatDecrement = (ev, side, statKey) => {
 // ══════════════════════════════════════════════════════════════════════
 // The rules are cricket.js, the buttons and questions cricket-desk.js (the same as the apps). One tap a
 // ball; it only asks how somebody got out, who bats next and who bowls next.
-let ckStep = '';
+let ckStep = '', ckTapAt = 0;   // ckTapAt: the ball itself, before its questions; the clip ends there
 const ckMatch = () => Cricket.make(currentState.match);
 const ckInk = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return '#fff'; const v = parseInt(m[1], 16); return relLuminance([v >> 16, (v >> 8) & 255, v & 255]) > 0.2 ? '#1A1A1A' : '#fff'; };
 const ckShort = (p) => { const n = String(p.m || '').trim().split(/\s+/).filter(Boolean), l = n.length > 1 ? n[n.length - 1] : n[0] || ''; return [p.n, l].filter(Boolean).join(' ') || 'Batter'; };
 
 window.ckTap = function(id) {
     if (!currentState || id === 'p:endgame') return;
+    if (!ckStep && !id.startsWith('p:')) ckTapAt = Date.now();
     const m = ckMatch(), o = CricketDesk.tap(m, ckStep, id), part = 'Over ' + Cricket.overs(Cricket.balls(Cricket.play(m).inn));
     ckStep = o.step;
     if (JSON.stringify(o.match.log) === JSON.stringify(m.log)) { renderScoring(); vibrate(); return; }
@@ -3781,7 +3788,7 @@ window.ckTap = function(id) {
         s.match = o.match; s.homeScore = i(true); s.awayScore = i(false); s.logSize = o.match.log.length;
     });
     $('undoBtn').classList.remove('visible');   // cricket has its own Undo, one ball at a time
-    o.clips.forEach(c => c.player && sendPlayerStatIntent(c.side, c.stat, c.player.i, part));
+    o.clips.forEach(c => (c.player || c.stat !== 'RO' || o.clips.length === 1) && sendPlayerStatIntent(c.side, c.stat, c.player ? c.player.i : '', part, Date.now() - ckTapAt));
 };
 // Wide, no ball, bye and leg bye: a tap is one, held asks how many they also ran.
 let ckHold = null, ckHeld = false;
