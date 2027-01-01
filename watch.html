@@ -290,6 +290,8 @@ video, .video-wrap, .player, #videoContainer { background: #000; }
     <div style="margin-top:6px;font-size:11px;"><a href="/support.html" style="color:#999;text-decoration:none;">Support</a></div>
 </div>
 
+<script src="/cricket.js?v=1"></script>
+<script src="/cricket-card.js?v=1"></script>
 <script type="module">
 // ── Firebase SDK ──
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -335,14 +337,14 @@ function sportEmoji(sport) {
     const map = { GENERIC:'\u{1F3AF}', VOLLEYBALL:'\u{1F3D0}', BOWLING:'\u{1F3B3}',
         BASKETBALL:'\u{1F3C0}', SOCCER:'\u26BD', FOOTBALL:'\u{1F3C8}',
         BASEBALL:'\u26BE', SOFTBALL:'\u{1F94E}', TENNIS:'\u{1F3BE}',
-        PICKLEBALL:'\u{1F3D3}', HOCKEY:'\u{1F3D2}', LACROSSE:'\u{1F94D}' };
+        PICKLEBALL:'\u{1F3D3}', HOCKEY:'\u{1F3D2}', LACROSSE:'\u{1F94D}', CRICKET:'\u{1F3CF}' };
     return map[sport] || '\u{1F3AF}';
 }
 function sportDisplayName(sport) {
     const map = { GENERIC:'Game', VOLLEYBALL:'Volleyball', BOWLING:'Bowling',
         BASKETBALL:'Basketball', SOCCER:'Soccer', FOOTBALL:'Football',
         BASEBALL:'Baseball', SOFTBALL:'Softball', TENNIS:'Tennis',
-        PICKLEBALL:'Pickleball', HOCKEY:'Hockey', LACROSSE:'Lacrosse' };
+        PICKLEBALL:'Pickleball', HOCKEY:'Hockey', LACROSSE:'Lacrosse', CRICKET:'Cricket' };
     return map[sport] || 'Game';
 }
 
@@ -602,6 +604,7 @@ function renderScoreboard() {
         case 'PICKLEBALL': renderPickleball(); break;
         case 'HOCKEY': renderHockey(); break;
         case 'LACROSSE': renderLacrosse(); break;
+        case 'CRICKET': renderCricket(); break;
     }
 }
 
@@ -833,6 +836,19 @@ function renderLacrosse() {
     const aDetail = s.awayShotsOnGoal > 0 ? `SOG: ${s.awayShotsOnGoal}` : '';
     renderTeamScoreDisplay(s, 'QUARTER', qLabel, hDetail, aDetail);
     $('statsPanel').innerHTML = '';
+}
+
+// Cricket: the chase, then the scorecard so far (cricket.js works it out from the same list of balls the phone keeps).
+function renderCricket() {
+    const s = currentState, m = Cricket.make(s.match), st = Cricket.play(m), i = st.inn, toss = st.need === 'TOSS';
+    const sc = (h) => toss ? '–' : Cricket.score(m, h, st) || '–', ov = (h) => { const x = toss ? null : Cricket.inningsOf(m, h, st); return x ? Cricket.overs(Cricket.balls(x)) + ' overs' : ''; };
+    const r = Cricket.result(m, s.homeName || 'HOME', s.awayName || 'AWAY', st);
+    renderTeamScoreDisplay(Object.assign({}, s, { homeScore: sc(true), awayScore: sc(false) }), r ? '' : st.chase ? 'NEED' : 'OVERS', r ? 'FINAL' : st.chase ? `${st.toWin} from ${st.ballsLeft}` : toss ? m.overs : Cricket.overs(Cricket.balls(i)), ov(true), ov(false));
+    // Anyone with the link can watch: first name and an initial, as on the game page.
+    const name = (p) => { const n = String(p.m || '').trim().split(/\s+/).filter(Boolean); return n.length > 1 ? `${n[0]} ${n[n.length - 1][0].toUpperCase()}.` : n[0] || ''; };
+    const card = toss ? '' : CricketCard.html({ sportSpecificStats: { cricket: Cricket.card(m, s.homeName || 'HOME', s.awayName || 'AWAY') } },
+        { home: s.homeName || 'HOME', away: s.awayName || 'AWAY', homeColor: s.homeColor || '#1565C0', awayColor: s.awayColor || '#C62828', name });
+    $('statsPanel').innerHTML = (r ? `<div style="text-align:center;font-weight:800;font-size:17px;margin:4px 0 14px;">${esc(r[1])}</div>` : '') + card;
 }
 
 </script>

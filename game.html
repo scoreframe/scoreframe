@@ -904,6 +904,7 @@ body.lv-novideo .stage { display: none !important; }
 })();
 </script>
 <link rel="stylesheet" href="/ui-pages.css?v=1">
+<script src="/cricket-card.js?v=1"></script>
 </head>
 <body>
 <script>
@@ -1504,13 +1505,13 @@ if (params.get('app') === '1') document.body.classList.add('app');
 const sportEmoji = s => ({
     GENERIC:'🎯', VOLLEYBALL:'🏐', BOWLING:'🎳', BASKETBALL:'🏀',
     SOCCER:'⚽', FOOTBALL:'🏈', BASEBALL:'⚾', SOFTBALL:'🥎',
-    TENNIS:'🎾', PICKLEBALL:'🏓', HOCKEY:'🏒', LACROSSE:'🥍'
+    TENNIS:'🎾', PICKLEBALL:'🏓', HOCKEY:'🏒', LACROSSE:'🥍', CRICKET:'🏏'
 }[s] || '🏟️');
 
 const sportName = s => ({
     GENERIC:'Game', VOLLEYBALL:'Volleyball', BOWLING:'Bowling', BASKETBALL:'Basketball',
     SOCCER:'Soccer', FOOTBALL:'Football', BASEBALL:'Baseball', SOFTBALL:'Softball',
-    TENNIS:'Tennis', PICKLEBALL:'Pickleball', HOCKEY:'Hockey', LACROSSE:'Lacrosse'
+    TENNIS:'Tennis', PICKLEBALL:'Pickleball', HOCKEY:'Hockey', LACROSSE:'Lacrosse', CRICKET:'Cricket'
 }[s] || 'Sport');
 
 // Which side we are for a fixture, mirroring the apps' TeamHubManager helpers.
@@ -2276,11 +2277,11 @@ window.__renderLocalGame = function(json) {
  * think we have the home team first like on the top left instead of being on
  * the bottom right." Soccer is the usual exception (home first), and tennis,
  * pickleball and bowling have no home side, so those keep their order.
- * A per-sport audit is on the backlog; this is the one switch it would change.
+ * Cricket says "Home v Away". A per-sport audit is on the backlog; this is the one switch it would change.
  */
 function sfAwayFirst(sport) {
     const s = String(sport || '').toUpperCase();
-    return !['SOCCER', 'TENNIS', 'PICKLEBALL', 'BOWLING'].includes(s);
+    return !['SOCCER', 'TENNIS', 'PICKLEBALL', 'BOWLING', 'CRICKET'].includes(s);
 }
 /** "Away @ Home" (Eric 2026-09-28: "It should be labeled ct bulldogs @ it
  *  cougars"), or "Home vs Away" where home comes first. */
@@ -3215,7 +3216,7 @@ function moreCardHtml(hub, g) {
         <div class="more-bar" style="background:${bar}"></div>
         <div class="more-body">
             <div class="more-opp">${sportEmoji((g.sport || '').toUpperCase())} ${escapeHtml(matchupOut(oppName, g.homeAway))}</div>
-            <div class="more-score" style="color:${scoreColor}">${teamScore}–${oppScore}</div>
+            <div class="more-score" style="color:${scoreColor}">${(() => { const k = CricketCard.summary(g); return k ? `${(teamIsHome ? k.home : k.away).score} – ${(teamIsHome ? k.away : k.home).score}` : `${teamScore}–${oppScore}`; })()}</div>
             <div class="more-meta" style="color:${metaColor}">${rl} · ${dstr}</div>
         </div>
     </a>`;
@@ -3256,7 +3257,10 @@ function renderResultBadge(hub, game, isLive, isBowling) {
         && game.homeTeamId !== hub.teamId);
     const myScore = hubIsAway ? as : hs;
     const oppScore = hubIsAway ? hs : as;
-    if (myScore > oppScore) { el.className = 'hero-result won'; el.textContent = `Won ${myScore}–${oppScore}`; }
+    // Cricket says how: "Won by 7 wickets", "Lost by 12 runs".
+    const ck = CricketCard.summary(game), by = ck && /won by (.+)$/.exec(ck.result);
+    if (by && myScore !== oppScore) { const w = myScore > oppScore; el.className = `hero-result ${w ? 'won' : 'lost'}`; el.textContent = `${w ? 'Won' : 'Lost'} by ${by[1]}`; }
+    else if (myScore > oppScore) { el.className = 'hero-result won'; el.textContent = `Won ${myScore}–${oppScore}`; }
     else if (myScore < oppScore) { el.className = 'hero-result lost'; el.textContent = `Lost ${myScore}–${oppScore}`; }
     else { el.className = 'hero-result draw'; el.textContent = `Draw ${myScore}–${oppScore}`; }
     el.style.display = 'inline-block';
@@ -3422,6 +3426,7 @@ function renderTeamScore(hub, game) {
         if (homeMade > awayMade) { pkWonBy = 'home'; homeWin = true; awayWin = false; }
         else if (awayMade > homeMade) { pkWonBy = 'away'; awayWin = true; homeWin = false; }
     }
+    const ck = CricketCard.summary(game);   // "118/3" and the overs, where the other sports have a number
     const pkBadge = `<div style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:10px;background:var(--accent);color:#1A1A1A;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Won on PKs</div>`;
     const homePkBadge = pkWonBy === 'home' ? pkBadge : '';
     const awayPkBadge = pkWonBy === 'away' ? pkBadge : '';
@@ -3506,8 +3511,9 @@ function renderTeamScore(hub, game) {
                 <div class="score ${win ? 'winner' : (lose ? 'loser' : '')}">${score}</div>
                 ${badge}
             </div>`;
-    const homeBlock = (right) => side(home, homeLogoUrl, hs, homeWin, awayWin, homePkBadge, right);
-    const awayBlock = (right) => side(away, awayLogoUrl, as, awayWin, homeWin, awayPkBadge, right);
+    const ckOv = (x) => `<div style="font-size:13px;color:var(--text-secondary);">${x.overs}</div>`;
+    const homeBlock = (right) => side(home, homeLogoUrl, ck ? ck.home.score : hs, homeWin, awayWin, ck ? ckOv(ck.home) : homePkBadge, right);
+    const awayBlock = (right) => side(away, awayLogoUrl, ck ? ck.away.score : as, awayWin, homeWin, ck ? ckOv(ck.away) : awayPkBadge, right);
     $('scoreContent').innerHTML = `
         <div class="scoreline">
             ${awayFirst ? awayBlock(false) : homeBlock(false)}
@@ -4292,6 +4298,7 @@ function renderScoringSummary(hub, game, sport) {
         // v58 (2026-12-27) — the full scorebook writes a row per hit.
         BASEBALL:   { label: 'Hits',          emoji: '⚾', verb: 'Hit' },
         SOFTBALL:   { label: 'Hits',          emoji: '🥎', verb: 'Hit' },
+        CRICKET:    { label: 'Big moments',   emoji: '🏏', verb: 'Play' },
     };
     // eventType is stamped per play by the app. Soccer and hockey rows are all
     // goals, so a label there would just repeat the emoji — but a volleyball
@@ -4300,6 +4307,7 @@ function renderScoringSummary(hub, game, sport) {
         KILLS: 'Kill', ACES: 'Ace',
         FTM: 'Free throw', '2PM': '2PT', '3PM': '3PT',
         '1B': 'Single', '2B': 'Double', '3B': 'Triple', HR: 'Home run',
+        FOUR: 'Four', SIX: 'Six', WKT: 'Wicket', CT: 'Catch', ST: 'Stumping', RO: 'Run out',
     };
     // v50 — non-scoring log entries. These carry a team and a clock and
     // deliberately NO player: Eric, "we can mark penalties and cards on the web
@@ -4699,6 +4707,20 @@ function renderBoxScore(hub, game, sport) {
         'first=', parts[0]);
     if (parts.length === 0) return;
     if (s === 'BOWLING') return; // already rendered per-frame above
+    if (s === 'CRICKET' && CricketCard.of(game)) {
+        const html = CricketCard.html(game, {
+            home: game.homeTeam || hub.teamName || 'Home', away: game.awayTeam || 'Away',
+            homeColor: game.homeColor || hub.color || '#1565C0', awayColor: game.awayColor || '#C62828',
+            name: (p) => displayPlayerName(resolvePlayerName(p.i, p.m)),
+            // Only a player somebody tracks has a page (the same rule as the other sports' tables).
+            href: (id) => parts.some((p) => (p.playerId || p.savedPlayerId) === id) ? `/player.html?team=${encodeURIComponent(hubCode)}&player=${encodeURIComponent(id)}${carryViewParams()}` : '',
+        });
+        if (!html) return;
+        content.innerHTML = html; card.style.display = '';
+        const lbl = card.querySelector('.label'); if (lbl) lbl.textContent = 'Scorecard';
+        const rail = $('rosterCard'); if (rail) rail.style.display = 'none';
+        return;
+    }
     const cols = boxScoreColumnsForSport(s);
     if (!cols || cols.length === 0) {
         console.log('[box-score] no columns defined for sport', s);
@@ -5172,7 +5194,7 @@ function __sfStatLabel(k) {
 }
 function __sfPerformers(game) {
     const primaryBySport = { VOLLEYBALL:'kills', BASKETBALL:'points', SOCCER:'goals',
-        HOCKEY:'goals', LACROSSE:'goals', BASEBALL:'hits', SOFTBALL:'hits' };
+        HOCKEY:'goals', LACROSSE:'goals', BASEBALL:'hits', SOFTBALL:'hits', CRICKET:'runs' };
     const primary = primaryBySport[String(game.sport || '').toUpperCase()];
     const num = v => (typeof v === 'number' ? v : (parseFloat(v) || 0));
     const out = [];
@@ -5228,18 +5250,19 @@ window.shareGameCard = function() {
         c.textAlign = 'left'; c.font = 'bold 60px sans-serif'; c.fillStyle = won ? GOLD : TEXT;
         c.fillText(String(name).slice(0, 16), chipL + chipS + 34, chipT + 72);
         if (won) { c.fillStyle = GOLD; c.font = '30px sans-serif'; c.fillText('WINNER', chipL + chipS + 36, chipT + 118); }
-        c.textAlign = 'right'; c.fillStyle = won ? GOLD : TEXT; c.font = '800 150px sans-serif';
+        c.textAlign = 'right'; c.fillStyle = won ? GOLD : TEXT; c.font = `800 ${String(score).length > 3 ? 110 : 150}px sans-serif`;
         c.fillText(String(score), W - 100, chipT + 128);
     };
     let y = 520;
-    drawRow(y, homeColor, homeName, hs, homeWon);
+    const ck = CricketCard.summary(game);
+    drawRow(y, homeColor, homeName, ck ? ck.home.score : hs, homeWon);
     if (twoTeam) {
         c.fillStyle = GOLD; c.font = '700 44px sans-serif'; c.textAlign = 'center'; c.fillText('FINAL', cx, y + 210);
         c.strokeStyle = LINE; c.lineWidth = 3;
         c.beginPath(); c.moveTo(120, y + 250); c.lineTo(cx - 130, y + 250); c.moveTo(cx + 130, y + 250); c.lineTo(W - 120, y + 250); c.stroke();
-        drawRow(y + 320, awayColor, awayName, as, awayWon); y += 560;
+        drawRow(y + 320, awayColor, awayName, ck ? ck.away.score : as, awayWon); y += 560;
     } else y += 240;
-    const setLine = __sfSetLine(game);
+    const setLine = ck ? ck.result : __sfSetLine(game);
     if (setLine) { c.fillStyle = DIM; c.font = '42px sans-serif'; c.textAlign = 'center'; c.fillText(setLine.slice(0, 48), cx, y + 40); y += 90; }
     const perfs = __sfPerformers(game);
     if (perfs.length) {

@@ -195,7 +195,7 @@
         x.bats = i.bats.map((b) => Object.assign(who(b.p), { r: b.r, b: b.b, f: b.f, s: b.s, out: b.out }));
         x.dnb = side(m, i.batHome).filter((p) => !i.bats.some((b) => b.p.i === p.i)).map(who);
       }
-      if (named(m, !i.batHome)) x.bowls = i.bowls.map((b) => Object.assign(who(b.p), { balls: b.balls, r: b.r, w: b.w, m: b.m, wd: b.wd, nb: b.nb }));
+      if (named(m, !i.batHome)) x.bowls = i.bowls.map((b) => Object.assign(who(b.p), { balls: b.balls, r: b.r, w: b.w, mdn: b.m, wd: b.wd, nb: b.nb }));
       x.fow = i.fow.map((f) => f.join(",")); return x;
     });
     return o;

@@ -72,7 +72,7 @@ const auth = getAuth(app); setPersistence(auth, browserLocalPersistence).catch((
 getRedirectResult(auth).catch(() => {});
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SPORTS = { VOLLEYBALL: 'Volleyball', BASKETBALL: 'Basketball', SOCCER: 'Soccer', BASEBALL: 'Baseball', SOFTBALL: 'Softball', FOOTBALL: 'Football', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse', BOWLING: 'Bowling' };
+const SPORTS = { VOLLEYBALL: 'Volleyball', BASKETBALL: 'Basketball', SOCCER: 'Soccer', BASEBALL: 'Baseball', SOFTBALL: 'Softball', FOOTBALL: 'Football', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse', CRICKET: 'Cricket', BOWLING: 'Bowling' };
 /** "18U" → "18"; otherwise the name's initials. */
 const badge = (age, name) => (String(age || '').match(/\d+/) || [])[0] || initials(name);
 const initials = (s) => String(s || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';

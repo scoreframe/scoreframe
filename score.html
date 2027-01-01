@@ -805,6 +805,8 @@ body.theme-light { --ts-win-bg:#E3F4EA; --ts-win-edge:#9BD3B0; --ts-win-tx:#1E7A
     </div>
 </div>
 
+<script src="/cricket.js?v=1"></script>
+<script src="/cricket-desk.js?v=1"></script>
 <script type="module">
 // ── Firebase SDK (v9+ modular, from CDN) ──────────────────────────────
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -914,7 +916,7 @@ function sportEmoji(sport) {
         GENERIC: '\u{1F3AF}', VOLLEYBALL: '\u{1F3D0}', BOWLING: '\u{1F3B3}',
         BASKETBALL: '\u{1F3C0}', SOCCER: '\u26BD', FOOTBALL: '\u{1F3C8}',
         BASEBALL: '\u26BE', SOFTBALL: '\u{1F94E}', TENNIS: '\u{1F3BE}',
-        PICKLEBALL: '\u{1F3D3}', HOCKEY: '\u{1F3D2}', LACROSSE: '\u{1F94D}'
+        PICKLEBALL: '\u{1F3D3}', HOCKEY: '\u{1F3D2}', LACROSSE: '\u{1F94D}', CRICKET: '\u{1F3CF}'
     };
     return map[sport] || '\u{1F3AF}';
 }
@@ -924,7 +926,7 @@ function sportDisplayName(sport) {
         GENERIC: 'Generic', VOLLEYBALL: 'Volleyball', BOWLING: 'Bowling',
         BASKETBALL: 'Basketball', SOCCER: 'Soccer', FOOTBALL: 'Football',
         BASEBALL: 'Baseball', SOFTBALL: 'Softball', TENNIS: 'Tennis',
-        PICKLEBALL: 'Pickleball', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse'
+        PICKLEBALL: 'Pickleball', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse', CRICKET: 'Cricket'
     };
     return map[sport] || sport;
 }
@@ -1022,6 +1024,10 @@ function defaultState(sport) {
             homeFaceoffsWon:0, awayFaceoffsWon:0,
             homePenalties:0, awayPenalties:0,
             homeScoreByQuarter:[0,0,0,0], awayScoreByQuarter:[0,0,0,0], eventLabel:''
+        };
+        case 'CRICKET': return {
+            homeName:'HOME', awayName:'AWAY', homeColor:'#1565C0', awayColor:'#C62828',
+            homeScore:0, awayScore:0, logSize:0, match:Cricket.make(), eventLabel:''
         };
         default: return {};
     }
@@ -1677,6 +1683,7 @@ function renderScoring() {
         case 'PICKLEBALL': renderPickleball(); break;
         case 'HOCKEY': renderHockey(); break;
         case 'LACROSSE': renderLacrosse(); break;
+        case 'CRICKET': renderCricket(); break;
     }
     fixTeamColorContrast();
 }
@@ -3753,6 +3760,66 @@ window.laxStatDecrement = (ev, side, statKey) => {
         s[field] = Math.max(0, (s[field]||0) - 1);
     });
 };
+
+// ══════════════════════════════════════════════════════════════════════
+// ── CRICKET (2027-01-01) ─────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════
+// The rules are cricket.js, the buttons and questions cricket-desk.js (the same as the apps). One tap a
+// ball; it only asks how somebody got out, who bats next and who bowls next.
+let ckStep = '';
+const ckMatch = () => Cricket.make(currentState.match);
+const ckInk = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return '#fff'; const v = parseInt(m[1], 16); return relLuminance([v >> 16, (v >> 8) & 255, v & 255]) > 0.2 ? '#1A1A1A' : '#fff'; };
+const ckShort = (p) => { const n = String(p.m || '').trim().split(/\s+/).filter(Boolean), l = n.length > 1 ? n[n.length - 1] : n[0] || ''; return [p.n, l].filter(Boolean).join(' ') || 'Batter'; };
+
+window.ckTap = function(id) {
+    if (!currentState || id === 'p:endgame') return;
+    const m = ckMatch(), o = CricketDesk.tap(m, ckStep, id), part = 'Over ' + Cricket.overs(Cricket.balls(Cricket.play(m).inn));
+    ckStep = o.step;
+    if (JSON.stringify(o.match.log) === JSON.stringify(m.log)) { renderScoring(); vibrate(); return; }
+    updateAndSend(s => {
+        const i = (h) => { const x = Cricket.inningsOf(o.match, h); return x ? x.runs : 0; };
+        s.match = o.match; s.homeScore = i(true); s.awayScore = i(false); s.logSize = o.match.log.length;
+    });
+    $('undoBtn').classList.remove('visible');   // cricket has its own Undo, one ball at a time
+    o.clips.forEach(c => c.player && sendPlayerStatIntent(c.side, c.stat, c.player.i, part));
+};
+// Wide, no ball, bye and leg bye: a tap is one, held asks how many they also ran.
+let ckHold = null, ckHeld = false;
+window.ckDown = (id) => { ckHeld = false; clearTimeout(ckHold); ckHold = setTimeout(() => { ckHeld = true; ckTap('+' + id); }, 450); };
+window.ckUp = () => clearTimeout(ckHold);
+window.ckExtra = (id) => { if (ckHeld) { ckHeld = false; return; } ckTap(id); };
+
+function renderCricket() {
+    const s = currentState, m = ckMatch(), st = Cricket.play(m), i = st.inn, toss = st.need === 'TOSS';
+    const sc = (h) => Cricket.score(m, h, st) || '–', ov = (h) => { const x = Cricket.inningsOf(m, h, st); return x ? Cricket.overs(Cricket.balls(x)) + ' overs' : ''; };
+    renderTeamScoreDisplay(Object.assign({}, s, { homeScore: toss ? '–' : sc(true), awayScore: toss ? '–' : sc(false) }),
+        st.chase && st.need !== 'DONE' ? 'NEED' : 'OVERS', toss ? m.overs : st.chase && st.need !== 'DONE' ? `${st.toWin} from ${st.ballsLeft}` : Cricket.overs(Cricket.balls(i)), toss ? '' : ov(true), toss ? '' : ov(false));
+    const a = CricketDesk.ask(m, ckStep, s.homeName || 'HOME', s.awayName || 'AWAY'), bat = (i.batHome ? s.homeColor : s.awayColor) || '#1565C0', bowl = (i.batHome ? s.awayColor : s.homeColor) || '#C62828';
+    const btn = (id, label, bg, fg, extra) => `<button class="score-btn" style="min-height:58px;${bg ? `background:${bg};color:${fg};` : ''}${extra || ''}" ${['wd', 'nb', 'b', 'lb'].includes(id)
+        ? `onpointerdown="ckDown('${id}')" onpointerup="ckUp()" onpointerleave="ckUp()" oncontextmenu="return false" onclick="ckExtra('${id}')"` : `onclick="ckTap('${id}')"`}>${label}</button>`;
+    if (a) {
+        const go = (r) => ['go', 'ok'].includes(r.id), two = a.two || a.rows.length > 6;
+        $('scoringPanel').innerHTML = `<div style="font-size:19px;font-weight:800;margin:6px 2px 2px;">${esc(a.title)}</div>${a.sub ? `<div style="font-size:14px;color:var(--text-secondary);margin:0 2px 8px;">${esc(a.sub)}</div>` : ''}
+            <div style="display:grid;grid-template-columns:${two ? '1fr 1fr' : '1fr'};gap:8px;">${a.rows.filter(r => r.id !== 'endgame').map(r => `<button class="score-btn ${go(r) ? 'accent-btn' : 'neutral-btn'}" style="min-height:52px;font-size:16px;" data-ck="${esc('p:' + r.id).replace(/"/g, '&quot;')}">${esc(r.label)}${r.sub ? `<span class="btn-label">${esc(r.sub)}</span>` : ''}</button>`).join('')}</div>
+            ${a.rows.some(r => r.id === 'endgame') ? '<div style="font-size:14px;color:var(--text-secondary);margin:4px 2px;">The camera phone ends the game.</div>' : ''}
+            ${a.back ? `<div class="btn-row" style="margin-top:10px;"><button class="score-btn neutral-btn small" data-ck="${a.back.startsWith('Undo') ? 'undo' : 'back'}">${esc(a.back)}</button></div>` : ''}`;
+        $('scoringPanel').querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => ckTap(b.dataset.ck)));
+        return;
+    }
+    const line = (id, p, v, on, c) => `<button class="score-btn small" onclick="ckTap('${id}')" style="flex-direction:row;justify-content:space-between;padding:0 12px;min-height:46px;${on ? `background:${c};color:${ckInk(c)};` : 'background:var(--bg-elevated);color:var(--text-primary);'}"><span>${esc(ckShort(p))}</span><span>${v}</span></button>`;
+    const bats = Cricket.named(m, i.batHome) ? [0, 1].map(k => { const b = Cricket.at(i, k); return b ? line('bat:' + k, b.p, `${b.r} (${b.b})`, Cricket.facing(i) === k, bat) : ''; }).join('') : '';
+    const cb = Cricket.cur(i), bw = Cricket.named(m, !i.batHome) && cb ? line('bowl', cb.p, `${cb.w}-${cb.r}`, true, bowl) : '';
+    const chip = (c) => `<span style="display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:15px;padding:0 7px;font-weight:800;font-size:13px;background:${c === 'W' ? '#A8141C' : /^4$|\+4$/.test(c) ? '#2F7DE0' : /^6$|\+6$/.test(c) ? '#FF9640' : 'var(--bg-elevated)'};color:${c === 'W' || /^4$|\+4$/.test(c) ? '#fff' : /^6$|\+6$/.test(c) ? '#1A1206' : 'var(--text-primary)'};">${c}</span>`;
+    $('scoringPanel').innerHTML = `${bats ? `<div class="btn-row">${bats}</div>` : ''}${bw ? `<div class="btn-row">${bw}</div>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:32px;margin:2px 2px 6px;"><span style="font-size:13px;color:var(--text-secondary);">${i.free ? '<b style="color:var(--accent);">Free hit</b>' : 'This over'}</span>${i.over.map(chip).join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            ${['0', '1', '2', '3'].map(n => btn(n, n, 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:24px;')).join('')}
+            ${['4', '6'].map(n => btn(n, n, bat, ckInk(bat), 'font-size:24px;')).join('')}${btn('wd', 'Wide', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('nb', 'No ball', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}
+            ${btn('b', 'Bye', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('lb', 'Leg bye', 'var(--bg-elevated)', 'var(--text-primary)', 'font-size:15px;')}${btn('out', 'Out', 'var(--text-primary)', 'var(--bg-primary)', 'grid-column:span 2;font-size:19px;')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;"><span style="font-size:13px;color:var(--text-secondary);">Hold Wide, No ball, Bye or Leg bye if they also ran</span>
+            <button class="score-btn neutral-btn small" style="flex:none;width:96px;" onclick="ckTap('undo')">Undo</button></div>`;
+}
 
 // ══════════════════════════════════════════════════════════════════════
 // ── INIT ─────────────────────────────────────────────────────────────

@@ -287,10 +287,10 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DAY = 86400000;
 const SPORTS = { VOLLEYBALL: 'Volleyball', BASKETBALL: 'Basketball', SOCCER: 'Soccer', BASEBALL: 'Baseball', SOFTBALL: 'Softball',
-  FOOTBALL: 'Football', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse', BOWLING: 'Bowling', TENNIS: 'Tennis', PICKLEBALL: 'Pickleball', GENERIC: 'Other' };
+  FOOTBALL: 'Football', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse', CRICKET: 'Cricket', BOWLING: 'Bowling', TENNIS: 'Tennis', PICKLEBALL: 'Pickleball', GENERIC: 'Other' };
 // Every list of all the sports shows each one's icon (Eric 2026-11-07); the apps' icons.
 const SPORT_ICON = { VOLLEYBALL: '🏐', BASKETBALL: '🏀', SOCCER: '⚽', BASEBALL: '⚾', SOFTBALL: '🥎', FOOTBALL: '🏈',
-  HOCKEY: '🏒', LACROSSE: '🥍', BOWLING: '🎳', TENNIS: '🎾', PICKLEBALL: '🏓', GENERIC: '🎯' };
+  HOCKEY: '🏒', LACROSSE: '🥍', CRICKET: '🏏', BOWLING: '🎳', TENNIS: '🎾', PICKLEBALL: '🏓', GENERIC: '🎯' };
 const fmtYmd = (ymd) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
 const ymdOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 const addDaysYmd = (ymd, n) => { const [y, m, d] = ymd.split('-').map(Number); return ymdOf(Date.UTC(y, m - 1, d) + n * DAY); };

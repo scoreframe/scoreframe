@@ -111,7 +111,7 @@ const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&a
 const SPORTS = {
     VOLLEYBALL: ['Volleyball', '\u{1F3D0}'], BOWLING: ['Bowling', '\u{1F3B3}'], BASKETBALL: ['Basketball', '\u{1F3C0}'],
     SOCCER: ['Soccer', '⚽'], FOOTBALL: ['Football', '\u{1F3C8}'], BASEBALL: ['Baseball', '⚾'], SOFTBALL: ['Softball', '\u{1F94E}'],
-    TENNIS: ['Tennis', '\u{1F3BE}'], PICKLEBALL: ['Pickleball', '\u{1F3D3}'], HOCKEY: ['Hockey', '\u{1F3D2}'], LACROSSE: ['Lacrosse', '\u{1F94D}'],
+    TENNIS: ['Tennis', '\u{1F3BE}'], PICKLEBALL: ['Pickleball', '\u{1F3D3}'], HOCKEY: ['Hockey', '\u{1F3D2}'], LACROSSE: ['Lacrosse', '\u{1F94D}'], CRICKET: ['Cricket', '\u{1F3CF}'],
     GENERIC: ['Other sports', '\u{1F3AF}'],
 };
 const sportKey = s => (SPORTS[String(s || '').toUpperCase()] ? String(s).toUpperCase() : 'GENERIC');

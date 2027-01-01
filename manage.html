@@ -133,7 +133,7 @@ getRedirectResult(auth).catch(() => {});
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SPORTS = { VOLLEYBALL: 'Volleyball', BASKETBALL: 'Basketball', SOCCER: 'Soccer', BASEBALL: 'Baseball', SOFTBALL: 'Softball',
-  FOOTBALL: 'Football', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse', BOWLING: 'Bowling', TENNIS: 'Tennis', PICKLEBALL: 'Pickleball', GENERIC: 'Other' };
+  FOOTBALL: 'Football', HOCKEY: 'Hockey', LACROSSE: 'Lacrosse', CRICKET: 'Cricket', BOWLING: 'Bowling', TENNIS: 'Tennis', PICKLEBALL: 'Pickleball', GENERIC: 'Other' };
 const RELS = [['parent', 'Parent'], ['guardian', 'Guardian'], ['grandparent', 'Grandparent'], ['other family', 'Other family'], ['self', 'This is me']];
 const relLabel = (r) => (RELS.find(x => x[0] === r) || [r, r || ''])[1];
 const badge = (age, name) => (String(age || '').match(/\d+/) || [])[0] || initials(name);
